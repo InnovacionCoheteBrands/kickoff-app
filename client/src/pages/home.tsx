@@ -42,10 +42,38 @@ export default function Home() {
     ));
   }, []);
 
+  const videoCallbackRef = useCallback((videoElement: HTMLVideoElement | null) => {
+    if (videoElement && cameraStream) {
+      videoRef.current = videoElement;
+      videoElement.srcObject = cameraStream;
+      
+      const playAndCheck = async () => {
+        try {
+          await videoElement.play();
+          
+          const checkDimensions = () => {
+            if (videoElement.videoWidth > 0 && videoElement.videoHeight > 0) {
+              setIsVideoReady(true);
+            } else {
+              requestAnimationFrame(checkDimensions);
+            }
+          };
+          checkDimensions();
+        } catch (err) {
+          console.error("Error playing video:", err);
+          setError("No se pudo reproducir el video de la cámara.");
+        }
+      };
+      
+      playAndCheck();
+    }
+  }, [cameraStream]);
+
   const requestCameraPermission = useCallback(async () => {
     try {
       setError(null);
       setIsCameraLoading(true);
+      setIsVideoReady(false);
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
           width: { ideal: 1280 },
@@ -62,34 +90,6 @@ export default function Home() {
       setIsCameraLoading(false);
     }
   }, []);
-
-  useEffect(() => {
-    if (cameraStream && appState === "ready") {
-      const setupVideo = async () => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = cameraStream;
-          try {
-            await videoRef.current.play();
-            const checkReady = () => {
-              if (videoRef.current && videoRef.current.videoWidth > 0) {
-                setIsVideoReady(true);
-              } else {
-                setTimeout(checkReady, 100);
-              }
-            };
-            checkReady();
-          } catch (err) {
-            console.error("Error playing video:", err);
-            setError("No se pudo reproducir el video de la cámara.");
-          }
-        }
-      };
-      
-      setIsVideoReady(false);
-      const timeout = setTimeout(setupVideo, 50);
-      return () => clearTimeout(timeout);
-    }
-  }, [cameraStream, appState]);
 
   useEffect(() => {
     return () => {
@@ -303,14 +303,12 @@ export default function Home() {
               <Card className="overflow-hidden">
                 <div className="aspect-video bg-black relative">
                   <video
-                    ref={videoRef}
+                    ref={videoCallbackRef}
                     autoPlay
                     playsInline
                     muted
                     className="w-full h-full object-cover"
                     style={{ transform: 'scaleX(-1)' }}
-                    onLoadedMetadata={() => setIsVideoReady(true)}
-                    onCanPlay={() => setIsVideoReady(true)}
                     data-testid="video-camera-preview"
                   />
                   {(!cameraStream || !isVideoReady) && (
