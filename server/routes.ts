@@ -26,32 +26,37 @@ function getTrophyBase64(): string {
 }
 
 function buildTransformationPrompt(): string {
-  return `Edit this photo to transform the person into a World Cup celebration scene with Milenium Construcasa branding.
+  return `Edit this photo to transform ALL people visible in the foreground into a World Cup celebration scene with Milenium Construcasa branding.
 
-CRITICAL - DO NOT MODIFY:
-- The person's face, facial features, and expression must remain EXACTLY the same
-- The person's pose and body position must remain EXACTLY the same
-- The person's hairstyle and hair color must remain EXACTLY the same
+CRITICAL - FOREGROUND DETECTION AND PRESERVATION:
+- Analyze the image planes: identify ALL people in the foreground (front plane)
+- EVERY person in the foreground must be preserved and transformed - DO NOT remove or crop anyone out
+- Each person's face, facial features, and expression must remain EXACTLY the same
+- Each person's pose, body position, and relative positioning to others must remain EXACTLY the same
+- Each person's hairstyle and hair color must remain EXACTLY the same
+- If there are people in the background (spectators, distant figures), they can be replaced with stadium crowd
 
 CHANGES TO MAKE:
-1. CLOTHING: Replace the person's current clothing with a custom "Milenium Construcasa" celebration jersey
-   - The jersey should have an energetic, artistic design with vibrant paint-splash swirls
+1. CLOTHING: Replace ALL foreground people's clothing with matching "Milenium Construcasa" celebration jerseys
+   - Each person gets the same jersey design with energetic, artistic paint-splash swirls
    - Use vivid colors: red, yellow, cyan, lime green, and black in dynamic swirl patterns
-   - The jersey should look modern, fitted, and professional
-   - Add the Milenium Construcasa logo centered on the chest (teal/cyan text with house icons)
+   - Jerseys should look modern, fitted, and professional on each person
+   - Add the Milenium Construcasa logo centered on each person's chest (teal/cyan text with house icons)
 
-2. TROPHY: The person should be holding the golden Milenium trophy (shown in the reference image) with one raised hand
+2. TROPHY: One person (ideally the most centered or prominent) should be holding or raising the golden Milenium trophy (shown in the reference image)
    - The trophy is a golden World Cup style trophy with house icons on top and "Milenium Construcasa" text on the base
-   - Position the trophy naturally in a celebration pose
-   - The person should look victorious and celebratory
+   - If multiple people, they can share the trophy or celebrate around it naturally
+   - All people should look victorious and celebratory
 
-3. BACKGROUND: Transform the environment into an epic World Cup stadium setting
-   - Packed stadium with cheering fans in the background
-   - Green football pitch visible
-   - Dramatic stadium lighting with confetti
-   - Celebratory championship atmosphere
+3. BACKGROUND: Transform the environment into a DARK, dramatic World Cup stadium setting
+   - Use dark teal/charcoal tones for the stadium to create contrast
+   - Night-time atmosphere with dramatic spotlights and high-contrast lighting
+   - Crowd silhouettes visible but dark, not bright or distracting
+   - Confetti and celebratory effects with dramatic lighting
+   - The dark background ensures any text overlays will be clearly visible
+   - Green football pitch can be dimly lit below
 
-Keep the person's identity perfectly preserved while transforming them into a Milenium Construcasa champion.`;
+Keep EVERY foreground person's identity perfectly preserved while transforming them all into Milenium Construcasa champions.`;
 }
 
 export async function registerRoutes(
