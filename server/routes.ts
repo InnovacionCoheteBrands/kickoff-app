@@ -12,23 +12,24 @@ const transformRequestSchema = z.object({
 
 function buildTransformationPrompt(team?: string): string {
   const teamInstruction = team 
-    ? `The person should be wearing an authentic ${team} national team or club soccer jersey.`
-    : `The person should be wearing a generic but stylish soccer jersey.`;
+    ? `an authentic ${team} national team or club soccer jersey`
+    : `a stylish professional soccer jersey`;
 
-  return `Transform this photo into an epic, authentic World Cup football moment. 
+  return `Edit this photo to change ONLY the person's clothing to ${teamInstruction}.
 
-IMPORTANT INSTRUCTIONS:
-- Keep the person's facial features and identity exactly as they are in the original photo
-- Transform the setting to be inside a packed World Cup stadium with roaring crowds
-- ${teamInstruction}
-- The atmosphere should be dramatic and celebratory - like scoring a winning goal
-- Add realistic stadium lighting, green grass field, and excited fans in the background
-- The person should appear confident and victorious, like a true football legend
-- Make the image look like a professional sports photograph
-- Maintain photorealistic quality throughout
-- The jersey should look authentic with proper team colors and design
+CRITICAL - DO NOT MODIFY:
+- The person's face, facial features, and expression must remain EXACTLY the same
+- The person's pose and body position must remain EXACTLY the same
+- The person's hairstyle and hair color must remain EXACTLY the same
+- The background must remain EXACTLY the same
+- The lighting and overall image composition must remain EXACTLY the same
 
-Create a stunning, epic transformation that makes the subject look like a real World Cup champion.`;
+ONLY CHANGE:
+- Replace the person's current clothing with ${teamInstruction}
+- The jersey should look realistic and properly fitted
+- Include authentic team colors, badges, and design details
+
+This is a clothing swap only - preserve everything else pixel-perfect from the original photo.`;
 }
 
 export async function registerRoutes(
