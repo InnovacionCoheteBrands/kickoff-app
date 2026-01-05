@@ -15,21 +15,25 @@ function buildTransformationPrompt(team?: string): string {
     ? `an authentic ${team} national team or club soccer jersey`
     : `a stylish professional soccer jersey`;
 
-  return `Edit this photo to change ONLY the person's clothing to ${teamInstruction}.
+  return `Edit this photo to transform the person into a World Cup football scene.
 
 CRITICAL - DO NOT MODIFY:
 - The person's face, facial features, and expression must remain EXACTLY the same
 - The person's pose and body position must remain EXACTLY the same
 - The person's hairstyle and hair color must remain EXACTLY the same
-- The background must remain EXACTLY the same
-- The lighting and overall image composition must remain EXACTLY the same
 
-ONLY CHANGE:
-- Replace the person's current clothing with ${teamInstruction}
-- The jersey should look realistic and properly fitted
-- Include authentic team colors, badges, and design details
+CHANGES TO MAKE:
+1. CLOTHING: Replace the person's current clothing with ${teamInstruction}
+   - The jersey should look realistic and properly fitted
+   - Include authentic team colors, badges, and design details
 
-This is a clothing swap only - preserve everything else pixel-perfect from the original photo.`;
+2. BACKGROUND: Transform the environment into an epic World Cup stadium setting
+   - Packed stadium with cheering fans in the background
+   - Green football pitch visible
+   - Dramatic stadium lighting
+   - Celebratory World Cup atmosphere
+
+Keep the person's identity, pose, and expression perfectly preserved while only changing their clothing and the surrounding environment.`;
 }
 
 export async function registerRoutes(
