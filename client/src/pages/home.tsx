@@ -65,14 +65,28 @@ export default function Home() {
 
   useEffect(() => {
     if (cameraStream && appState === "ready") {
-      const setupVideo = () => {
+      const setupVideo = async () => {
         if (videoRef.current) {
           videoRef.current.srcObject = cameraStream;
-          videoRef.current.play().catch(console.error);
+          try {
+            await videoRef.current.play();
+            const checkReady = () => {
+              if (videoRef.current && videoRef.current.videoWidth > 0) {
+                setIsVideoReady(true);
+              } else {
+                setTimeout(checkReady, 100);
+              }
+            };
+            checkReady();
+          } catch (err) {
+            console.error("Error playing video:", err);
+            setError("No se pudo reproducir el video de la cámara.");
+          }
         }
       };
-      setupVideo();
-      const timeout = setTimeout(setupVideo, 100);
+      
+      setIsVideoReady(false);
+      const timeout = setTimeout(setupVideo, 50);
       return () => clearTimeout(timeout);
     }
   }, [cameraStream, appState]);
