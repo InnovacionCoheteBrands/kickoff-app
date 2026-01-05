@@ -2,9 +2,15 @@
 
 ## Overview
 
-This is a web application that transforms user photos into epic World Cup football moments using AI. Users can capture a photo via their webcam, and the app uses Google's Gemini AI (via Replit's AI Integrations) to transform the image into a stadium scene where the user appears as a World Cup champion wearing their chosen team's jersey.
+This is a web application that transforms user photos into epic World Cup celebration moments using AI for **Milenium Construcasa** branding. Users can capture a photo via their webcam, and the app uses Google's Gemini AI to transform the image into a stadium scene where the user appears as a champion wearing a custom Milenium Construcasa branded jersey and holding the Milenium trophy.
 
 The app follows a step-by-step workflow: camera permission request → live preview → photo capture → AI transformation with progress tracking → final result display with download option.
+
+### Branding Elements
+- **Jersey Design**: Colorful paint-splash swirl pattern with red, yellow, cyan, lime green, and black colors, with the Milenium logo on the chest
+- **Trophy**: Custom Milenium Construcasa golden trophy with house icons (image reference sent to AI)
+- **Logo Overlay**: Milenium Construcasa logo automatically added to the top-right corner of every generated image
+- **Assets Location**: `attached_assets/logo_milenium__*.png` (logo) and `attached_assets/Base_Kickoff_2026_*.jpg` (trophy)
 
 ## User Preferences
 
@@ -50,10 +56,12 @@ The schema is defined in `shared/schema.ts` using Drizzle's pgTable definitions 
 1. User grants camera permission
 2. Live video stream displayed in canvas
 3. User captures photo (stored as base64)
-4. Frontend sends image to `/api/transform` with optional team selection
-5. Backend constructs prompt and calls Gemini image generation
-6. Generated image returned and stored in database
-7. Frontend displays result with download option
+4. Frontend sends image to `/api/transform`
+5. Backend constructs Milenium-branded prompt and includes trophy reference image
+6. Gemini generates transformed image with branded jersey and trophy
+7. Backend overlays Milenium logo on top-right corner using Sharp
+8. Generated image returned and stored in database
+9. Frontend displays result with download option
 
 ## External Dependencies
 

@@ -5,18 +5,28 @@ import { ai } from "./replit_integrations/image/client";
 import { Modality } from "@google/genai";
 import { z } from "zod";
 import { overlayLogoOnImage } from "./imageUtils";
+import fs from "fs";
+import path from "path";
 
 const transformRequestSchema = z.object({
   image: z.string().min(1, "Image data is required"),
-  team: z.string().optional(),
 });
 
-function buildTransformationPrompt(team?: string): string {
-  const teamInstruction = team 
-    ? `an authentic ${team} national team or club soccer jersey`
-    : `a stylish professional soccer jersey`;
+const TROPHY_PATH = path.join(process.cwd(), "attached_assets", "Base_Kickoff_2026_1767655192362.jpg");
 
-  return `Edit this photo to transform the person into a World Cup football scene.
+let cachedTrophyBase64: string | null = null;
+
+function getTrophyBase64(): string {
+  if (cachedTrophyBase64) return cachedTrophyBase64;
+  if (!fs.existsSync(TROPHY_PATH)) {
+    throw new Error("Trophy image not found");
+  }
+  cachedTrophyBase64 = fs.readFileSync(TROPHY_PATH).toString("base64");
+  return cachedTrophyBase64;
+}
+
+function buildTransformationPrompt(): string {
+  return `Edit this photo to transform the person into a World Cup celebration scene with Milenium Construcasa branding.
 
 CRITICAL - DO NOT MODIFY:
 - The person's face, facial features, and expression must remain EXACTLY the same
@@ -24,17 +34,24 @@ CRITICAL - DO NOT MODIFY:
 - The person's hairstyle and hair color must remain EXACTLY the same
 
 CHANGES TO MAKE:
-1. CLOTHING: Replace the person's current clothing with ${teamInstruction}
-   - The jersey should look realistic and properly fitted
-   - Include authentic team colors, badges, and design details
+1. CLOTHING: Replace the person's current clothing with a custom "Milenium Construcasa" celebration jersey
+   - The jersey should have an energetic, artistic design with vibrant paint-splash swirls
+   - Use vivid colors: red, yellow, cyan, lime green, and black in dynamic swirl patterns
+   - The jersey should look modern, fitted, and professional
+   - Add the Milenium Construcasa logo centered on the chest (teal/cyan text with house icons)
 
-2. BACKGROUND: Transform the environment into an epic World Cup stadium setting
+2. TROPHY: The person should be holding the golden Milenium trophy (shown in the reference image) with one raised hand
+   - The trophy is a golden World Cup style trophy with house icons on top and "Milenium Construcasa" text on the base
+   - Position the trophy naturally in a celebration pose
+   - The person should look victorious and celebratory
+
+3. BACKGROUND: Transform the environment into an epic World Cup stadium setting
    - Packed stadium with cheering fans in the background
    - Green football pitch visible
-   - Dramatic stadium lighting
-   - Celebratory World Cup atmosphere
+   - Dramatic stadium lighting with confetti
+   - Celebratory championship atmosphere
 
-Keep the person's identity, pose, and expression perfectly preserved while only changing their clothing and the surrounding environment.`;
+Keep the person's identity perfectly preserved while transforming them into a Milenium Construcasa champion.`;
 }
 
 export async function registerRoutes(
@@ -49,12 +66,13 @@ export async function registerRoutes(
         return res.status(400).json({ error: parsed.error.errors[0].message });
       }
 
-      const { image, team } = parsed.data;
+      const { image } = parsed.data;
 
       const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
       const mimeType = image.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
 
-      const prompt = buildTransformationPrompt(team);
+      const prompt = buildTransformationPrompt();
+      const trophyBase64 = getTrophyBase64();
 
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash-image",
@@ -67,6 +85,12 @@ export async function registerRoutes(
                 inlineData: {
                   mimeType,
                   data: base64Data,
+                },
+              },
+              {
+                inlineData: {
+                  mimeType: "image/jpeg",
+                  data: trophyBase64,
                 },
               },
             ],
@@ -93,7 +117,6 @@ export async function registerRoutes(
       const savedImage = await storage.createGeneratedImage({
         originalImage: image,
         generatedImage: generatedImageUrl,
-        team: team || null,
       });
 
       res.json({

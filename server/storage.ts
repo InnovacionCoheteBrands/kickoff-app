@@ -44,7 +44,6 @@ export class MemStorage implements IStorage {
       id,
       originalImage: data.originalImage,
       generatedImage: data.generatedImage,
-      team: data.team || null,
       createdAt: new Date(),
     };
     this.generatedImages.set(id, image);

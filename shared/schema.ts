@@ -21,7 +21,6 @@ export const generatedImages = pgTable("generated_images", {
   id: serial("id").primaryKey(),
   originalImage: text("original_image").notNull(),
   generatedImage: text("generated_image").notNull(),
-  team: text("team"),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
