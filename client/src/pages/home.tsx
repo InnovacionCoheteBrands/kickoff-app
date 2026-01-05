@@ -31,6 +31,7 @@ export default function Home() {
   const [tasks, setTasks] = useState<TaskStatus[]>(INITIAL_TASKS);
   const [error, setError] = useState<string | null>(null);
   const [isCameraLoading, setIsCameraLoading] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -106,22 +107,35 @@ export default function Home() {
   });
 
   const captureAndTransform = useCallback(async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+    if (!videoRef.current || !canvasRef.current) {
+      setError("No se pudo acceder a la cámara. Por favor, recarga la página.");
+      return;
+    }
+    
+    const video = videoRef.current;
+    
+    if (!video.videoWidth || !video.videoHeight || video.videoWidth === 0) {
+      setError("El video aún no está listo. Por favor, espera un momento e intenta de nuevo.");
+      return;
+    }
     
     setAppState("processing");
-    setTasks(INITIAL_TASKS);
+    setTasks(INITIAL_TASKS.map(t => ({ ...t, status: "pending" as const })));
     setError(null);
 
     updateTask("capture", "active");
     
     await new Promise(resolve => setTimeout(resolve, 500));
     
-    const video = videoRef.current;
     const canvas = canvasRef.current;
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      setError("Error al procesar la imagen.");
+      setAppState("ready");
+      return;
+    }
     
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
@@ -279,13 +293,18 @@ export default function Home() {
                     autoPlay
                     playsInline
                     muted
-                    className="w-full h-full object-cover mirror"
+                    className="w-full h-full object-cover"
                     style={{ transform: 'scaleX(-1)' }}
+                    onLoadedMetadata={() => setIsVideoReady(true)}
+                    onCanPlay={() => setIsVideoReady(true)}
                     data-testid="video-camera-preview"
                   />
-                  {!cameraStream && (
+                  {(!cameraStream || !isVideoReady) && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black">
-                      <Loader2 className="w-8 h-8 text-white animate-spin" />
+                      <div className="text-center">
+                        <Loader2 className="w-8 h-8 text-white animate-spin mx-auto mb-2" />
+                        <p className="text-white/70 text-sm">Cargando cámara...</p>
+                      </div>
                     </div>
                   )}
                   <div className="absolute inset-0 pointer-events-none border-4 border-transparent">
@@ -327,10 +346,20 @@ export default function Home() {
                     size="lg" 
                     onClick={captureAndTransform}
                     className="w-full text-lg py-6"
+                    disabled={!isVideoReady}
                     data-testid="button-capture"
                   >
-                    <Trophy className="w-5 h-5 mr-2" />
-                    ¡Saltar al Campo!
+                    {!isVideoReady ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Cargando cámara...
+                      </>
+                    ) : (
+                      <>
+                        <Trophy className="w-5 h-5 mr-2" />
+                        ¡Saltar al Campo!
+                      </>
+                    )}
                   </Button>
                 </CardContent>
               </Card>
