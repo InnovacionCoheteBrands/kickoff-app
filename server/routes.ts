@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { ai } from "./replit_integrations/image/client";
 import { Modality } from "@google/genai";
 import { z } from "zod";
+import { overlayLogoOnImage } from "./imageUtils";
 
 const transformRequestSchema = z.object({
   image: z.string().min(1, "Image data is required"),
@@ -86,8 +87,8 @@ export async function registerRoutes(
         return res.status(500).json({ error: "AI failed to generate image. Please try again." });
       }
 
-      const generatedMimeType = imagePart.inlineData.mimeType || "image/png";
-      const generatedImageUrl = `data:${generatedMimeType};base64,${imagePart.inlineData.data}`;
+      const imageWithLogo = await overlayLogoOnImage(imagePart.inlineData.data);
+      const generatedImageUrl = `data:image/png;base64,${imageWithLogo}`;
 
       const savedImage = await storage.createGeneratedImage({
         originalImage: image,
