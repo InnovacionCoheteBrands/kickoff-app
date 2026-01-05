@@ -16,10 +16,10 @@ interface TaskStatus {
 }
 
 const INITIAL_TASKS: TaskStatus[] = [
-  { id: "capture", label: "Capturing photo from camera", status: "pending" },
-  { id: "prompt", label: "Building AI transformation prompt", status: "pending" },
-  { id: "transform", label: "Transforming you into a World Cup legend", status: "pending" },
-  { id: "save", label: "Saving your epic photo", status: "pending" },
+  { id: "capture", label: "Capturando foto de la cámara", status: "pending" },
+  { id: "prompt", label: "Construyendo instrucciones para la IA", status: "pending" },
+  { id: "transform", label: "Transformándote en leyenda del Mundial", status: "pending" },
+  { id: "save", label: "Guardando tu foto épica", status: "pending" },
 ];
 
 export default function Home() {
@@ -30,6 +30,7 @@ export default function Home() {
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [tasks, setTasks] = useState<TaskStatus[]>(INITIAL_TASKS);
   const [error, setError] = useState<string | null>(null);
+  const [isCameraLoading, setIsCameraLoading] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,6 +43,8 @@ export default function Home() {
 
   const requestCameraPermission = useCallback(async () => {
     try {
+      setError(null);
+      setIsCameraLoading(true);
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
           width: { ideal: 1280 },
@@ -50,20 +53,28 @@ export default function Home() {
         } 
       });
       setCameraStream(stream);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
       setAppState("ready");
     } catch (err) {
-      setError("Camera access denied. Please allow camera access to use this app.");
+      console.error("Camera error:", err);
+      setError("No se pudo acceder a la cámara. Por favor, permite el acceso a la cámara en tu navegador.");
+    } finally {
+      setIsCameraLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (videoRef.current && cameraStream) {
-      videoRef.current.srcObject = cameraStream;
+    if (cameraStream && appState === "ready") {
+      const setupVideo = () => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = cameraStream;
+          videoRef.current.play().catch(console.error);
+        }
+      };
+      setupVideo();
+      const timeout = setTimeout(setupVideo, 100);
+      return () => clearTimeout(timeout);
     }
-  }, [cameraStream]);
+  }, [cameraStream, appState]);
 
   useEffect(() => {
     return () => {
@@ -112,6 +123,8 @@ export default function Home() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0);
     const imageData = canvas.toDataURL("image/jpeg", 0.9);
     setCapturedImage(imageData);
@@ -188,12 +201,12 @@ export default function Home() {
             <div className="flex items-center justify-center gap-3 mb-4">
               <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-400" />
               <h1 className="font-display text-4xl md:text-6xl lg:text-7xl text-white uppercase tracking-wide drop-shadow-lg">
-                World Cup Legend
+                Leyenda del Mundial
               </h1>
               <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-400" />
             </div>
             <p className="text-white/80 text-lg md:text-xl max-w-lg mx-auto">
-              Transform yourself into an epic World Cup moment with AI magic
+              Transfórmate en un momento épico del Mundial con magia de IA
             </p>
           </motion.div>
         </div>
@@ -215,10 +228,10 @@ export default function Home() {
                     <Camera className="w-10 h-10 text-primary" />
                   </div>
                   <h2 className="font-display text-3xl md:text-4xl uppercase mb-4">
-                    Enable Your Camera
+                    Activa tu Cámara
                   </h2>
                   <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-                    We need access to your camera to capture your photo and transform it into an amazing World Cup moment.
+                    Necesitamos acceso a tu cámara para capturar tu foto y transformarla en un momento épico del Mundial.
                   </p>
                   {error && (
                     <div className="bg-destructive/10 text-destructive rounded-md p-4 mb-6">
@@ -230,10 +243,20 @@ export default function Home() {
                     size="lg" 
                     onClick={requestCameraPermission}
                     className="min-w-64"
+                    disabled={isCameraLoading}
                     data-testid="button-enable-camera"
                   >
-                    <Camera className="w-5 h-5 mr-2" />
-                    Enable Camera
+                    {isCameraLoading ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Activando...
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-5 h-5 mr-2" />
+                        Activar Cámara
+                      </>
+                    )}
                   </Button>
                 </CardContent>
               </Card>
@@ -256,9 +279,15 @@ export default function Home() {
                     autoPlay
                     playsInline
                     muted
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover mirror"
+                    style={{ transform: 'scaleX(-1)' }}
                     data-testid="video-camera-preview"
                   />
+                  {!cameraStream && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black">
+                      <Loader2 className="w-8 h-8 text-white animate-spin" />
+                    </div>
+                  )}
                   <div className="absolute inset-0 pointer-events-none border-4 border-transparent">
                     <div className="absolute top-4 left-4 w-12 h-12 border-l-4 border-t-4 border-white/50 rounded-tl-lg" />
                     <div className="absolute top-4 right-4 w-12 h-12 border-r-4 border-t-4 border-white/50 rounded-tr-lg" />
@@ -272,13 +301,13 @@ export default function Home() {
                 <CardContent className="p-6 space-y-4">
                   <div className="space-y-2">
                     <label htmlFor="team" className="text-sm font-medium">
-                      Country or Favorite Team (Optional)
+                      País o Equipo Favorito (Opcional)
                     </label>
                     <div className="relative">
                       <Input
                         id="team"
                         type="text"
-                        placeholder="e.g., Brazil, Argentina, Spain, Germany..."
+                        placeholder="ej: Brasil, Argentina, España, Alemania..."
                         value={team}
                         onChange={(e) => setTeam(e.target.value)}
                         className="pr-10"
@@ -301,7 +330,7 @@ export default function Home() {
                     data-testid="button-capture"
                   >
                     <Trophy className="w-5 h-5 mr-2" />
-                    Jump to the Field!
+                    ¡Saltar al Campo!
                   </Button>
                 </CardContent>
               </Card>
@@ -338,7 +367,7 @@ export default function Home() {
               <Card className="overflow-visible">
                 <CardContent className="p-6">
                   <h3 className="font-display text-xl uppercase mb-6 text-center">
-                    Transforming Your Photo
+                    Transformando tu Foto
                   </h3>
                   <div className="space-y-4">
                     {tasks.map((task, index) => (
@@ -399,10 +428,10 @@ export default function Home() {
                 <CardContent className="p-6 text-center space-y-6">
                   <div>
                     <h3 className="font-display text-2xl md:text-3xl uppercase mb-2">
-                      You Are a Legend!
+                      ¡Eres una Leyenda!
                     </h3>
                     <p className="text-muted-foreground">
-                      Your World Cup transformation is complete. Download and share your epic moment!
+                      Tu transformación está completa. ¡Descarga y comparte tu momento épico!
                     </p>
                   </div>
 
@@ -414,7 +443,7 @@ export default function Home() {
                       data-testid="button-download"
                     >
                       <Download className="w-5 h-5 mr-2" />
-                      Download Photo
+                      Descargar Foto
                     </Button>
                     <Button 
                       size="lg" 
@@ -424,7 +453,7 @@ export default function Home() {
                       data-testid="button-retry"
                     >
                       <RotateCcw className="w-5 h-5 mr-2" />
-                      Try Again
+                      Intentar de Nuevo
                     </Button>
                   </div>
                 </CardContent>
@@ -437,7 +466,7 @@ export default function Home() {
       <canvas ref={canvasRef} className="hidden" />
 
       <footer className="py-8 text-center text-muted-foreground text-sm">
-        <p>Powered by AI Image Generation</p>
+        <p>Potenciado por Generación de Imágenes con IA</p>
       </footer>
     </div>
   );
