@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Admin from "@/pages/admin";
+import logoMilenium from "@assets/logo_milenium__1767722915570.png";
 
 function Router() {
   return (
@@ -24,8 +25,14 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <div className="fixed top-4 right-4 z-50">
+          <div className="fixed top-4 right-4 z-50 flex items-center gap-3">
             <ThemeToggle />
+            <img 
+              src={logoMilenium} 
+              alt="Milenium" 
+              className="h-10 w-auto"
+              data-testid="img-logo-milenium"
+            />
           </div>
           <Toaster />
           <Router />
