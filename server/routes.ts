@@ -4,6 +4,39 @@ import { storage } from "./storage";
 import { ai } from "./replit_integrations/image/client";
 import { Modality } from "@google/genai";
 import { z } from "zod";
+import sharp from "sharp";
+import path from "path";
+import fs from "fs";
+
+const LOGO_PATH = path.join(process.cwd(), "attached_assets", "logo_milenium__1767722915570.png");
+
+async function addWatermark(imageBase64: string): Promise<string> {
+  const imageBuffer = Buffer.from(imageBase64, "base64");
+  const image = sharp(imageBuffer);
+  const metadata = await image.metadata();
+  const imageWidth = metadata.width || 1024;
+  const imageHeight = metadata.height || 1024;
+  
+  const logoSize = Math.round(imageWidth * 0.15);
+  const margin = Math.round(imageWidth * 0.02);
+  
+  const logoBuffer = await sharp(LOGO_PATH)
+    .resize(logoSize, logoSize, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .toBuffer();
+
+  const result = await image
+    .composite([
+      {
+        input: logoBuffer,
+        top: margin,
+        left: imageWidth - logoSize - margin,
+      },
+    ])
+    .png()
+    .toBuffer();
+
+  return result.toString("base64");
+}
 
 const transformRequestSchema = z.object({
   image: z.string().min(1, "Image data is required"),
@@ -95,8 +128,8 @@ export async function registerRoutes(
         return res.status(500).json({ error: "AI failed to generate image. Please try again." });
       }
 
-      const generatedMimeType = imagePart.inlineData.mimeType || "image/png";
-      const generatedImageUrl = `data:${generatedMimeType};base64,${imagePart.inlineData.data}`;
+      const watermarkedBase64 = await addWatermark(imagePart.inlineData.data);
+      const generatedImageUrl = `data:image/png;base64,${watermarkedBase64}`;
 
       const savedImage = await storage.createGeneratedImage({
         originalImage: image,
