@@ -67,36 +67,36 @@ function getJerseyMimeType(country: Country): string {
 function buildTransformationPrompt(country: Country): string {
   const countryName = COUNTRY_NAMES[country];
   
-  return `Edit this photo to transform ALL people visible in the foreground into a World Cup celebration scene.
+  return `Transform this photo into a World Cup celebration scene while STRICTLY preserving the original person(s).
 
-CRITICAL - FOREGROUND DETECTION AND PRESERVATION:
-- Analyze the image planes: identify ALL people in the foreground (front plane)
-- EVERY person in the foreground must be preserved and transformed - DO NOT remove or crop anyone out
-- Each person's face, facial features, and expression must remain EXACTLY the same
-- Each person's pose, body position, and relative positioning to others must remain EXACTLY the same
-- Each person's hairstyle and hair color must remain EXACTLY the same
-- If there are people in the background (spectators, distant figures), they can be replaced with stadium crowd
+CRITICAL - ABSOLUTE PRESERVATION (DO NOT MODIFY):
+- The EXACT face, facial features, skin tone, and expression of each person - NO changes whatsoever
+- The EXACT pose, body position, arm positions, and body structure of each person
+- The EXACT hairstyle, hair color, and hair length of each person
+- The relative positioning between multiple people if present
+- The overall composition and framing of the original photo
 
 CHANGES TO MAKE:
-1. CLOTHING: Replace ALL foreground people's clothing with the ${countryName} national team jersey (shown in the jersey reference image)
+1. CLOTHING ONLY: Replace ONLY the clothing with the ${countryName} national team jersey (shown in the jersey reference image)
    - EXACTLY match the jersey design from the reference image provided
-   - The jersey should fit each person naturally and professionally
+   - The jersey must fit naturally on the person's UNCHANGED body shape and pose
    - All foreground people wear the same ${countryName} jersey
+   - DO NOT change body proportions or pose to fit the jersey - adapt the jersey to the body
 
-2. TROPHY: One person (ideally the most centered or prominent) should be holding or raising the golden Milenium trophy (shown in the trophy reference image)
-   - The trophy is a golden World Cup style trophy with house icons on top and "Milenium Construcasa" text on the base
-   - If multiple people, they can share the trophy or celebrate around it naturally
-   - All people should look victorious and celebratory
+2. ADD TROPHY (ONE PERSON ONLY): Add ONLY ONE hand holding or raising the golden Milenium trophy
+   - If there is ONE person: add a hand with the trophy near them in a natural celebratory pose
+   - If there are MULTIPLE people: ONLY ONE person (the most centered or prominent) should have the trophy - the others celebrate WITHOUT holding any trophy to avoid visual saturation
+   - The trophy is the golden cup shown in the trophy reference image with "Milenium Construcasa" on the base
+   - The added hand with trophy should blend naturally into the scene
 
-3. BACKGROUND: Transform the environment into a DARK, dramatic World Cup stadium setting
+3. BACKGROUND ONLY: Transform ONLY the environment behind the person(s) into a DARK, dramatic World Cup stadium
    - Use dark teal/charcoal tones for the stadium to create contrast
-   - Night-time atmosphere with dramatic spotlights and high-contrast lighting
+   - Night-time atmosphere with dramatic spotlights
    - Crowd silhouettes with ${countryName} flags and bengalas (flares)
-   - IMPORTANT: Add colorful papers/confetti flying in different planes with Milenium Construcasa branding colors (red, yellow, cyan, lime green, and black) - these papers should NOT cover the people in the foreground
-   - The papers/confetti create a celebratory effect around but not blocking the subjects
-   - Green football pitch can be dimly lit below
+   - Add colorful papers/confetti with Milenium branding colors (red, yellow, cyan, lime green, black) flying in different planes - these MUST NOT cover or block the foreground people
+   - Green football pitch dimly lit below
 
-Keep EVERY foreground person's identity perfectly preserved while transforming them into ${countryName} World Cup champions.`;
+REMEMBER: The person(s) in the photo must look EXACTLY like themselves - same face, same pose, same body structure. Only their clothing changes to the ${countryName} jersey, and a trophy is added to ONE person's hand.`;
 }
 
 export async function registerRoutes(
