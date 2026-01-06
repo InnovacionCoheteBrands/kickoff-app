@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Trophy, Sparkles } from "lucide-react";
+import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Trophy, Sparkles, QrCode } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
@@ -546,6 +547,21 @@ export default function Home() {
                       Tu transformación está completa. ¡Descarga y comparte tu momento épico!
                     </p>
                   </motion.div>
+
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="bg-white p-4 rounded-lg shadow-lg">
+                      <QRCodeSVG 
+                        value={`${window.location.origin}/admin`}
+                        size={150}
+                        level="H"
+                        data-testid="qr-code-admin"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <QrCode className="w-5 h-5" />
+                      <p className="text-sm">Escanea para descargar tu foto</p>
+                    </div>
+                  </div>
 
                   <div className="flex flex-col sm:flex-row gap-4 tv-gap justify-center">
                     <Button 
