@@ -1,4 +1,6 @@
-import { type User, type InsertUser, type GeneratedImage, type InsertGeneratedImage } from "@shared/schema";
+import { type User, type InsertUser, type GeneratedImage, type InsertGeneratedImage, users, generatedImages } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -10,56 +12,39 @@ export interface IStorage {
   getAllGeneratedImages(): Promise<GeneratedImage[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private generatedImages: Map<number, GeneratedImage>;
-  private imageIdCounter: number;
-
-  constructor() {
-    this.users = new Map();
-    this.generatedImages = new Map();
-    this.imageIdCounter = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
   }
 
   async createGeneratedImage(data: InsertGeneratedImage): Promise<GeneratedImage> {
-    const id = this.imageIdCounter++;
-    const image: GeneratedImage = {
-      id,
+    const [image] = await db.insert(generatedImages).values({
       originalImage: data.originalImage,
       generatedImage: data.generatedImage,
       team: data.team || null,
-      createdAt: new Date(),
-    };
-    this.generatedImages.set(id, image);
+    }).returning();
     return image;
   }
 
   async getGeneratedImage(id: number): Promise<GeneratedImage | undefined> {
-    return this.generatedImages.get(id);
+    const [image] = await db.select().from(generatedImages).where(eq(generatedImages.id, id));
+    return image;
   }
 
   async getAllGeneratedImages(): Promise<GeneratedImage[]> {
-    return Array.from(this.generatedImages.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+    return await db.select().from(generatedImages).orderBy(desc(generatedImages.createdAt));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
