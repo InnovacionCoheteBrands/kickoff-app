@@ -7,14 +7,35 @@ import { z } from "zod";
 import { overlayLogoOnImage } from "./imageUtils";
 import fs from "fs";
 import path from "path";
+import { COUNTRIES, type Country } from "@shared/schema";
 
 const transformRequestSchema = z.object({
   image: z.string().min(1, "Image data is required"),
+  country: z.enum(COUNTRIES),
 });
 
 const TROPHY_PATH = path.join(process.cwd(), "attached_assets", "Base_Kickoff_2026_1767655192362.jpg");
 
+const JERSEY_PATHS: Record<Country, string> = {
+  germany: path.join(process.cwd(), "attached_assets", "image_1767713874195.png"),
+  mexico: path.join(process.cwd(), "attached_assets", "Selección_Mexicana_1767713878968.jfif"),
+  spain: path.join(process.cwd(), "attached_assets", "image_1767713903752.png"),
+  england: path.join(process.cwd(), "attached_assets", "image_1767713926554.png"),
+  argentina: path.join(process.cwd(), "attached_assets", "image_1767713949714.png"),
+  brazil: path.join(process.cwd(), "attached_assets", "image_1767713992307.png"),
+};
+
+const COUNTRY_NAMES: Record<Country, string> = {
+  germany: "Germany",
+  mexico: "Mexico",
+  spain: "Spain",
+  england: "England",
+  argentina: "Argentina",
+  brazil: "Brazil",
+};
+
 let cachedTrophyBase64: string | null = null;
+const cachedJerseyBase64: Partial<Record<Country, string>> = {};
 
 function getTrophyBase64(): string {
   if (cachedTrophyBase64) return cachedTrophyBase64;
@@ -25,8 +46,28 @@ function getTrophyBase64(): string {
   return cachedTrophyBase64;
 }
 
-function buildTransformationPrompt(): string {
-  return `Edit this photo to transform ALL people visible in the foreground into a World Cup celebration scene with Milenium Construcasa branding.
+function getJerseyBase64(country: Country): string {
+  if (cachedJerseyBase64[country]) return cachedJerseyBase64[country]!;
+  const jerseyPath = JERSEY_PATHS[country];
+  if (!fs.existsSync(jerseyPath)) {
+    throw new Error(`Jersey image not found for ${country}`);
+  }
+  cachedJerseyBase64[country] = fs.readFileSync(jerseyPath).toString("base64");
+  return cachedJerseyBase64[country]!;
+}
+
+function getJerseyMimeType(country: Country): string {
+  const jerseyPath = JERSEY_PATHS[country];
+  if (jerseyPath.endsWith(".jfif") || jerseyPath.endsWith(".jpg") || jerseyPath.endsWith(".jpeg")) {
+    return "image/jpeg";
+  }
+  return "image/png";
+}
+
+function buildTransformationPrompt(country: Country): string {
+  const countryName = COUNTRY_NAMES[country];
+  
+  return `Edit this photo to transform ALL people visible in the foreground into a World Cup celebration scene.
 
 CRITICAL - FOREGROUND DETECTION AND PRESERVATION:
 - Analyze the image planes: identify ALL people in the foreground (front plane)
@@ -37,13 +78,12 @@ CRITICAL - FOREGROUND DETECTION AND PRESERVATION:
 - If there are people in the background (spectators, distant figures), they can be replaced with stadium crowd
 
 CHANGES TO MAKE:
-1. CLOTHING: Replace ALL foreground people's clothing with matching "Milenium Construcasa" celebration jerseys
-   - Each person gets the same jersey design with energetic, artistic paint-splash swirls
-   - Use vivid colors: red, yellow, cyan, lime green, and black in dynamic swirl patterns
-   - Jerseys should look modern, fitted, and professional on each person
-   - Add the Milenium Construcasa logo centered on each person's chest (teal/cyan text with house icons)
+1. CLOTHING: Replace ALL foreground people's clothing with the ${countryName} national team jersey (shown in the jersey reference image)
+   - EXACTLY match the jersey design from the reference image provided
+   - The jersey should fit each person naturally and professionally
+   - All foreground people wear the same ${countryName} jersey
 
-2. TROPHY: One person (ideally the most centered or prominent) should be holding or raising the golden Milenium trophy (shown in the reference image)
+2. TROPHY: One person (ideally the most centered or prominent) should be holding or raising the golden Milenium trophy (shown in the trophy reference image)
    - The trophy is a golden World Cup style trophy with house icons on top and "Milenium Construcasa" text on the base
    - If multiple people, they can share the trophy or celebrate around it naturally
    - All people should look victorious and celebratory
@@ -51,12 +91,12 @@ CHANGES TO MAKE:
 3. BACKGROUND: Transform the environment into a DARK, dramatic World Cup stadium setting
    - Use dark teal/charcoal tones for the stadium to create contrast
    - Night-time atmosphere with dramatic spotlights and high-contrast lighting
-   - Crowd silhouettes visible but dark, not bright or distracting
-   - Confetti and celebratory effects with dramatic lighting
-   - The dark background ensures any text overlays will be clearly visible
+   - Crowd silhouettes with ${countryName} flags and bengalas (flares)
+   - IMPORTANT: Add colorful papers/confetti flying in different planes with Milenium Construcasa branding colors (red, yellow, cyan, lime green, and black) - these papers should NOT cover the people in the foreground
+   - The papers/confetti create a celebratory effect around but not blocking the subjects
    - Green football pitch can be dimly lit below
 
-Keep EVERY foreground person's identity perfectly preserved while transforming them all into Milenium Construcasa champions.`;
+Keep EVERY foreground person's identity perfectly preserved while transforming them into ${countryName} World Cup champions.`;
 }
 
 export async function registerRoutes(
@@ -71,13 +111,15 @@ export async function registerRoutes(
         return res.status(400).json({ error: parsed.error.errors[0].message });
       }
 
-      const { image } = parsed.data;
+      const { image, country } = parsed.data;
 
       const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
       const mimeType = image.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
 
-      const prompt = buildTransformationPrompt();
+      const prompt = buildTransformationPrompt(country);
       const trophyBase64 = getTrophyBase64();
+      const jerseyBase64 = getJerseyBase64(country);
+      const jerseyMimeType = getJerseyMimeType(country);
 
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash-image",
@@ -86,12 +128,21 @@ export async function registerRoutes(
             role: "user",
             parts: [
               { text: prompt },
+              { text: "User's photo to transform:" },
               {
                 inlineData: {
                   mimeType,
                   data: base64Data,
                 },
               },
+              { text: `${COUNTRY_NAMES[country]} jersey reference:` },
+              {
+                inlineData: {
+                  mimeType: jerseyMimeType,
+                  data: jerseyBase64,
+                },
+              },
+              { text: "Milenium trophy reference:" },
               {
                 inlineData: {
                   mimeType: "image/jpeg",
@@ -122,6 +173,7 @@ export async function registerRoutes(
       const savedImage = await storage.createGeneratedImage({
         originalImage: image,
         generatedImage: generatedImageUrl,
+        country: country,
       });
 
       res.json({

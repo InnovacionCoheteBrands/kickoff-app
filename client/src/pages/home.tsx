@@ -5,6 +5,23 @@ import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Trophy } from "
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
+import { COUNTRIES, COUNTRY_LABELS, type Country } from "@shared/schema";
+
+import germanyJersey from "@assets/image_1767713874195.png";
+import mexicoJersey from "@assets/Selección_Mexicana_1767713878968.jfif";
+import spainJersey from "@assets/image_1767713903752.png";
+import englandJersey from "@assets/image_1767713926554.png";
+import argentinaJersey from "@assets/image_1767713949714.png";
+import brazilJersey from "@assets/image_1767713992307.png";
+
+const JERSEY_IMAGES: Record<Country, string> = {
+  germany: germanyJersey,
+  mexico: mexicoJersey,
+  spain: spainJersey,
+  england: englandJersey,
+  argentina: argentinaJersey,
+  brazil: brazilJersey,
+};
 
 type AppState = "permission" | "ready" | "processing" | "result";
 
@@ -30,8 +47,9 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [isCameraLoading, setIsCameraLoading] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const updateTask = useCallback((taskId: string, status: TaskStatus["status"]) => {
@@ -98,9 +116,10 @@ export default function Home() {
   }, [cameraStream]);
 
   const transformMutation = useMutation({
-    mutationFn: async (imageData: string) => {
+    mutationFn: async ({ imageData, country }: { imageData: string; country: Country }) => {
       const response = await apiRequest("POST", "/api/transform", {
         image: imageData,
+        country: country,
       });
       return response.json();
     },
@@ -120,6 +139,11 @@ export default function Home() {
   const captureAndTransform = useCallback(async () => {
     if (!videoRef.current || !canvasRef.current) {
       setError("No se pudo acceder a la cámara. Por favor, recarga la página.");
+      return;
+    }
+
+    if (!selectedCountry) {
+      setError("Por favor, selecciona un país antes de capturar.");
       return;
     }
     
@@ -161,8 +185,8 @@ export default function Home() {
     updateTask("prompt", "completed");
     updateTask("transform", "active");
     
-    transformMutation.mutate(imageData);
-  }, [updateTask, transformMutation]);
+    transformMutation.mutate({ imageData, country: selectedCountry });
+  }, [updateTask, transformMutation, selectedCountry]);
 
   useEffect(() => {
     if (transformMutation.isPending) {
@@ -326,12 +350,45 @@ export default function Home() {
               </Card>
 
               <Card className="overflow-visible">
-                <CardContent className="p-6 space-y-4">
+                <CardContent className="p-6 space-y-6">
                   <div className="text-center space-y-2">
-                    <h3 className="font-semibold text-lg">Celebra con Milenium Construcasa</h3>
+                    <h3 className="font-semibold text-lg">Selecciona tu Selección</h3>
                     <p className="text-sm text-muted-foreground">
-                      Tu foto se transformará en una celebración épica con la playera y trofeo de Milenium
+                      Elige el país con el que quieres celebrar tu triunfo
                     </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+                    {COUNTRIES.map((country) => (
+                      <button
+                        key={country}
+                        onClick={() => setSelectedCountry(country)}
+                        className={`
+                          relative flex flex-col items-center gap-2 p-3 rounded-md transition-all duration-200
+                          ${selectedCountry === country 
+                            ? "ring-2 ring-primary bg-primary/10" 
+                            : "hover-elevate active-elevate-2 bg-muted/50"
+                          }
+                        `}
+                        data-testid={`button-country-${country}`}
+                      >
+                        <div className="w-16 h-16 md:w-20 md:h-20 rounded-md overflow-hidden bg-white flex items-center justify-center">
+                          <img 
+                            src={JERSEY_IMAGES[country]} 
+                            alt={`${COUNTRY_LABELS[country]} jersey`}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <span className="text-xs font-medium text-center">
+                          {COUNTRY_LABELS[country]}
+                        </span>
+                        {selectedCountry === country && (
+                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                            <Check className="w-3 h-3 text-primary-foreground" />
+                          </div>
+                        )}
+                      </button>
+                    ))}
                   </div>
 
                   {error && (
@@ -344,7 +401,7 @@ export default function Home() {
                     size="lg" 
                     onClick={captureAndTransform}
                     className="w-full text-lg py-6"
-                    disabled={!isVideoReady}
+                    disabled={!isVideoReady || !selectedCountry}
                     data-testid="button-capture"
                   >
                     {!isVideoReady ? (
@@ -352,10 +409,15 @@ export default function Home() {
                         <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                         Cargando cámara...
                       </>
+                    ) : !selectedCountry ? (
+                      <>
+                        <Trophy className="w-5 h-5 mr-2" />
+                        Selecciona un país primero
+                      </>
                     ) : (
                       <>
                         <Trophy className="w-5 h-5 mr-2" />
-                        ¡Celebrar con Milenium!
+                        ¡Celebrar con {COUNTRY_LABELS[selectedCountry]}!
                       </>
                     )}
                   </Button>
