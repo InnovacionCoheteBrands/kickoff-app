@@ -142,29 +142,30 @@ export async function registerRoutes(
           {
             role: "user",
             parts: [
-              { text: prompt },
-              { text: "User's photo to transform:" },
+              // Image to edit MUST come first for proper image-to-image transformation
               {
                 inlineData: {
                   mimeType,
                   data: base64Data,
                 },
               },
-              { text: `${COUNTRY_NAMES[country]} jersey reference:` },
+              { text: prompt },
+              { text: `Reference images for the transformation:` },
+              { text: `${COUNTRY_NAMES[country]} jersey:` },
               {
                 inlineData: {
                   mimeType: jerseyMimeType,
                   data: jerseyBase64,
                 },
               },
-              { text: "Milenium trophy reference:" },
+              { text: "Milenium trophy:" },
               {
                 inlineData: {
                   mimeType: "image/jpeg",
                   data: trophyBase64,
                 },
               },
-              { text: "Milenium branding colors reference (use these colors for papers, flares, and flags):" },
+              { text: "Branding colors (use for confetti, flares, flags):" },
               {
                 inlineData: {
                   mimeType: "image/png",
