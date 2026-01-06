@@ -78,41 +78,39 @@ function getJerseyMimeType(country: Country): string {
 function buildTransformationPrompt(country: Country): string {
   const countryName = COUNTRY_NAMES[country];
   
-  return `Transform this photo into a World Cup celebration scene while STRICTLY preserving the original person(s).
+  return `EDIT this specific photo. This is an IMAGE EDITING task, NOT image generation. The person(s) in the input photo MUST remain EXACTLY the same person(s) in the output.
 
-CRITICAL - ABSOLUTE PRESERVATION (DO NOT MODIFY):
-- The EXACT face, facial features, skin tone, and expression of each person - NO changes whatsoever
-- The EXACT pose, body position, arm positions, and body structure of each person
-- The EXACT hairstyle, hair color, and hair length of each person
-- The relative positioning between multiple people if present
-- The overall composition and framing of the original photo
+***CRITICAL - IDENTITY PRESERVATION - THIS IS MANDATORY***
+You are editing the photo of a REAL PERSON. The output MUST show THE EXACT SAME PERSON from the input photo:
+- COPY the person's face pixel-by-pixel - same eyes, nose, mouth, facial structure, skin tone, wrinkles, freckles, everything
+- COPY the person's exact hairstyle, hair color, hair texture
+- KEEP the person's exact body shape, proportions, and size
+- KEEP the person's exact pose, arm positions, and body angle
+- DO NOT generate a new person, celebrity, or different-looking human
+- DO NOT change facial features, age, gender, or ethnicity
+- The person in the output must be 100% recognizable as the SAME individual from the input
 
-CHANGES TO MAKE:
-1. CLOTHING ONLY: Replace ONLY the clothing with the ${countryName} national team jersey (shown in the jersey reference image)
-   - EXACTLY match the jersey design from the reference image provided
-   - The jersey must fit naturally on the person's UNCHANGED body shape and pose
-   - All foreground people wear the same ${countryName} jersey
-   - DO NOT change body proportions or pose to fit the jersey - adapt the jersey to the body
+***WHAT TO EDIT***
+1. CLOTHING: Change ONLY the clothes to the ${countryName} national team jersey (see jersey reference image)
+   - Match the jersey design exactly from the reference
+   - Fit the jersey on the UNCHANGED body - do not modify body to fit jersey
 
-2. ADD TROPHY (ONE PERSON ONLY): Add ONLY ONE hand holding or raising the golden Milenium trophy
-   - If there is ONE person: add a hand with the trophy near them in a natural celebratory pose
-   - If there are MULTIPLE people: ONLY ONE person (the most centered or prominent) should have the trophy - the others celebrate WITHOUT holding any trophy to avoid visual saturation
-   - The trophy is the golden cup shown in the trophy reference image with "Milenium Construcasa" on the base
-   - The added hand with trophy should blend naturally into the scene
+2. ADD TROPHY: Add the Milenium trophy (see trophy reference) being held by ONE person only
+   - If multiple people, only ONE holds the trophy
+   - Place naturally in the scene
 
-3. BACKGROUND ONLY: Transform ONLY the environment behind the person(s) into a DARK, dramatic World Cup stadium
-   - Use dark teal/charcoal tones for the stadium to create contrast
-   - Night-time atmosphere with dramatic spotlights
-   - Crowd silhouettes in the background
-   - Green football pitch dimly lit below
+3. BACKGROUND: Replace ONLY the background behind the person with a dark World Cup stadium
+   - Dark teal/charcoal stadium atmosphere
+   - Night-time with dramatic spotlights
+   - Crowd silhouettes, green pitch below
 
-4. BRANDING ELEMENTS (use colors from the branding reference image - swirling paint pattern):
-   - PAPERS/CONFETTI: Colorful papers flying in different planes using the EXACT colors from the branding image (vibrant red, cyan/turquoise, bright yellow, lime green, and black) - these MUST NOT cover or block the foreground people
-   - BENGALAS (FLARES): The crowd should have bengalas/flares in the branding colors (red, yellow, cyan, lime green)
-   - FLAGS: Mix of ${countryName} national flags AND some flags/banners using the branding colors pattern
-   - The overall celebratory elements should reflect the swirling, dynamic color palette from the branding reference
+4. CELEBRATORY ELEMENTS (use branding colors from reference - red, cyan, yellow, lime green, black):
+   - Colorful papers/confetti flying (NOT covering the person)
+   - Bengalas/flares in the crowd
+   - Mix of ${countryName} flags and branding-colored banners
 
-REMEMBER: The person(s) in the photo must look EXACTLY like themselves - same face, same pose, same body structure. Only their clothing changes to the ${countryName} jersey, and a trophy is added to ONE person's hand.`;
+***FINAL CHECK***
+Before outputting, verify: Is the person in my output THE EXACT SAME PERSON from the input photo? If not, redo the edit preserving their identity.`;
 }
 
 export async function registerRoutes(
