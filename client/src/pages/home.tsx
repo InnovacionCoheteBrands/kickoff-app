@@ -271,359 +271,364 @@ export default function Home() {
       </div>
 
       <div className="max-w-7xl tv-container mx-auto px-4 lg:px-8 py-8 md:py-12 -mt-20 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          <div className="lg:col-span-8 space-y-6">
-            <AnimatePresence mode="wait">
-              {appState === "permission" && (
-                <motion.div
-                  key="permission"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <Card className="overflow-visible border-2 border-primary/20 shadow-xl">
-                    <CardContent className="p-8 md:p-12 tv-spacing-lg text-center">
-                      <motion.div 
-                        className="w-24 h-24 rounded-full bg-gradient-to-br from-red-500 via-yellow-400 to-cyan-400 flex items-center justify-center mx-auto mb-6 shadow-lg"
-                        animate={{ scale: [1, 1.05, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                      >
-                        <div className="w-20 h-20 rounded-full bg-background flex items-center justify-center">
-                          <Camera className="w-10 h-10 tv-icon-lg text-primary" />
-                        </div>
-                      </motion.div>
-                      <h2 className="font-display text-3xl md:text-5xl tv-text-heading uppercase mb-4 bg-gradient-to-r from-red-500 via-yellow-500 to-cyan-500 bg-clip-text text-transparent">
-                        Activa tu Cámara
-                      </h2>
-                      <p className="text-muted-foreground tv-text-body mb-8 max-w-md mx-auto text-lg">
-                        Necesitamos acceso a tu cámara para capturar tu foto y transformarla en un momento épico del Mundial.
-                      </p>
-                      {error && (
-                        <div className="bg-destructive/10 text-destructive rounded-md p-4 tv-spacing mb-6 tv-text-body">
-                          <CameraOff className="w-5 h-5 tv-icon inline-block mr-2" />
-                          {error}
-                        </div>
-                      )}
-                      <Button 
-                        size="lg" 
-                        onClick={requestCameraPermission}
-                        className="min-w-64 tv-button-lg tv-focus-ring text-lg"
-                        disabled={isCameraLoading}
-                        data-testid="button-enable-camera"
-                      >
-                        {isCameraLoading ? (
-                          <>
-                            <Loader2 className="w-5 h-5 tv-icon mr-2 animate-spin" />
-                            Activando...
-                          </>
-                        ) : (
-                          <>
-                            <Camera className="w-5 h-5 tv-icon mr-2" />
-                            Activar Cámara
-                          </>
-                        )}
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
+        <AnimatePresence mode="wait">
+          {appState === "permission" && (
+            <motion.div
+              key="permission"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="max-w-2xl mx-auto"
+            >
+              <Card className="overflow-visible border-2 border-primary/20 shadow-xl">
+                <CardContent className="p-8 md:p-12 tv-spacing-lg text-center">
+                  <motion.div 
+                    className="w-24 h-24 rounded-full bg-gradient-to-br from-red-500 via-yellow-400 to-cyan-400 flex items-center justify-center mx-auto mb-6 shadow-lg"
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    <div className="w-20 h-20 rounded-full bg-background flex items-center justify-center">
+                      <Camera className="w-10 h-10 tv-icon-lg text-primary" />
+                    </div>
+                  </motion.div>
+                  <h2 className="font-display text-3xl md:text-5xl tv-text-heading uppercase mb-4 bg-gradient-to-r from-red-500 via-yellow-500 to-cyan-500 bg-clip-text text-transparent">
+                    Activa tu Cámara
+                  </h2>
+                  <p className="text-muted-foreground tv-text-body mb-8 max-w-md mx-auto text-lg">
+                    Necesitamos acceso a tu cámara para capturar tu foto y transformarla en un momento épico del Mundial.
+                  </p>
+                  {error && (
+                    <div className="bg-destructive/10 text-destructive rounded-md p-4 tv-spacing mb-6 tv-text-body">
+                      <CameraOff className="w-5 h-5 tv-icon inline-block mr-2" />
+                      {error}
+                    </div>
+                  )}
+                  <Button 
+                    size="lg" 
+                    onClick={requestCameraPermission}
+                    className="min-w-64 tv-button-lg tv-focus-ring text-lg"
+                    disabled={isCameraLoading}
+                    data-testid="button-enable-camera"
+                  >
+                    {isCameraLoading ? (
+                      <>
+                        <Loader2 className="w-5 h-5 tv-icon mr-2 animate-spin" />
+                        Activando...
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-5 h-5 tv-icon mr-2" />
+                        Activar Cámara
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-              {appState === "ready" && (
-                <motion.div
-                  key="ready"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="space-y-6"
-                >
-                  <Card className="overflow-hidden border-4 border-gradient shadow-2xl relative">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-400 rounded-lg blur opacity-30" />
-                    <div className="relative aspect-video bg-black">
-                      <video
-                        ref={videoCallbackRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className="w-full h-full object-cover"
-                        style={{ transform: 'scaleX(-1)' }}
-                        data-testid="video-camera-preview"
-                      />
-                      {(!cameraStream || !isVideoReady) && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black">
-                          <div className="text-center">
-                            <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
-                            <p className="text-white/70 text-sm">Cargando cámara...</p>
+        {appState !== "permission" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            <div className="lg:col-span-8 space-y-6">
+              <AnimatePresence mode="wait">
+                {appState === "ready" && (
+                  <motion.div
+                    key="ready"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-6"
+                  >
+                    <Card className="overflow-hidden border-4 border-gradient shadow-2xl relative">
+                      <div className="absolute -inset-1 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-400 rounded-lg blur opacity-30" />
+                      <div className="relative aspect-video bg-black">
+                        <video
+                          ref={videoCallbackRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="w-full h-full object-cover"
+                          style={{ transform: 'scaleX(-1)' }}
+                          data-testid="video-camera-preview"
+                        />
+                        {(!cameraStream || !isVideoReady) && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black">
+                            <div className="text-center">
+                              <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
+                              <p className="text-white/70 text-sm">Cargando cámara...</p>
+                            </div>
+                          </div>
+                        )}
+                        <div className="absolute inset-0 pointer-events-none">
+                          <div className="absolute top-4 left-4 w-16 h-16 border-l-4 border-t-4 border-yellow-400/80 rounded-tl-xl" />
+                          <div className="absolute top-4 right-4 w-16 h-16 border-r-4 border-t-4 border-red-500/80 rounded-tr-xl" />
+                          <div className="absolute bottom-4 left-4 w-16 h-16 border-l-4 border-b-4 border-cyan-400/80 rounded-bl-xl" />
+                          <div className="absolute bottom-4 right-4 w-16 h-16 border-r-4 border-b-4 border-green-500/80 rounded-br-xl" />
+                        </div>
+                      </div>
+                    </Card>
+                  </motion.div>
+                )}
+
+                {appState === "processing" && (
+                  <motion.div
+                    key="processing"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-6"
+                  >
+                    <Card className="overflow-hidden">
+                      <div className="relative aspect-video bg-black">
+                        {capturedImage && (
+                          <img 
+                            src={capturedImage} 
+                            alt="Captured" 
+                            className="w-full h-full object-cover"
+                            data-testid="img-captured"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                          <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <Loader2 className="w-8 h-8 text-white animate-spin" />
                           </div>
                         </div>
-                      )}
-                      <div className="absolute inset-0 pointer-events-none">
-                        <div className="absolute top-4 left-4 w-16 h-16 border-l-4 border-t-4 border-yellow-400/80 rounded-tl-xl" />
-                        <div className="absolute top-4 right-4 w-16 h-16 border-r-4 border-t-4 border-red-500/80 rounded-tr-xl" />
-                        <div className="absolute bottom-4 left-4 w-16 h-16 border-l-4 border-b-4 border-cyan-400/80 rounded-bl-xl" />
-                        <div className="absolute bottom-4 right-4 w-16 h-16 border-r-4 border-b-4 border-green-500/80 rounded-br-xl" />
                       </div>
-                    </div>
-                  </Card>
-                </motion.div>
-              )}
+                    </Card>
+                  </motion.div>
+                )}
 
-              {appState === "processing" && (
-                <motion.div
-                  key="processing"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="space-y-6"
-                >
-                  <Card className="overflow-hidden">
-                    <div className="relative aspect-video bg-black">
-                      {capturedImage && (
+                {appState === "result" && generatedImage && (
+                  <motion.div
+                    key="result"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    className="space-y-6"
+                  >
+                    <Card className="overflow-hidden">
+                      <div className="relative aspect-video bg-black">
                         <img 
-                          src={capturedImage} 
-                          alt="Captured" 
-                          className="w-full h-full object-cover"
-                          data-testid="img-captured"
+                          src={generatedImage} 
+                          alt="Your World Cup Moment" 
+                          className="w-full h-full object-contain bg-black"
+                          data-testid="img-result"
                         />
-                      )}
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                          <Loader2 className="w-8 h-8 text-white animate-spin" />
-                        </div>
                       </div>
-                    </div>
-                  </Card>
-                </motion.div>
-              )}
+                    </Card>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-              {appState === "result" && generatedImage && (
-                <motion.div
-                  key="result"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4, ease: "easeOut" }}
-                  className="space-y-6"
-                >
-                  <Card className="overflow-hidden">
-                    <div className="relative aspect-video bg-black">
-                      <img 
-                        src={generatedImage} 
-                        alt="Your World Cup Moment" 
-                        className="w-full h-full object-contain bg-black"
-                        data-testid="img-result"
-                      />
-                    </div>
-                  </Card>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+            <div className="lg:col-span-4 space-y-6">
+              <AnimatePresence mode="wait">
+                {appState === "ready" && (
+                  <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="overflow-visible border-2 border-primary/20 h-full">
+                      <CardContent className="p-6 lg:p-8 tv-spacing-lg space-y-6 lg:space-y-8 tv-gap">
+                        <div className="space-y-4 lg:space-y-6 tv-gap">
+                          <label className="text-base lg:text-lg tv-text-label font-bold uppercase tracking-wide flex items-center gap-2">
+                            <Trophy className="w-5 h-5 lg:w-6 lg:h-6 text-yellow-500" />
+                            Selecciona tu Selección
+                          </label>
+                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 gap-3 lg:gap-4 tv-gap">
+                            {TEAMS.map((teamOption) => (
+                              <motion.button
+                                key={teamOption.value}
+                                type="button"
+                                onClick={() => setTeam(team === teamOption.value ? "" : teamOption.value)}
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                className={`relative p-3 lg:p-4 rounded-lg border-2 transition-all tv-focus-ring ${
+                                  team === teamOption.value 
+                                    ? "border-primary bg-gradient-to-br from-primary/20 to-yellow-500/20 shadow-lg" 
+                                    : "border-border hover-elevate bg-card"
+                                }`}
+                                data-testid={`button-team-${teamOption.value}`}
+                              >
+                                <img 
+                                  src={teamOption.jersey} 
+                                  alt={teamOption.label}
+                                  className="w-full h-16 lg:h-20 object-contain"
+                                />
+                                <span className="text-[10px] lg:text-xs tv-text-label font-bold mt-2 block text-center truncate">
+                                  {teamOption.label}
+                                </span>
+                                {team === teamOption.value && (
+                                  <motion.div 
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    className="absolute -top-1 -right-1 w-6 h-6 lg:w-7 lg:h-7 bg-gradient-to-br from-red-500 to-yellow-400 rounded-full flex items-center justify-center shadow-lg"
+                                  >
+                                    <Check className="w-3 h-3 lg:w-4 lg:h-4 text-white" />
+                                  </motion.div>
+                                )}
+                              </motion.button>
+                            ))}
+                          </div>
+                        </div>
 
-          <div className="lg:col-span-4 space-y-6">
-            <AnimatePresence mode="wait">
-              {appState === "ready" && (
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <Card className="overflow-visible border-2 border-primary/20 h-full">
-                    <CardContent className="p-6 lg:p-8 tv-spacing-lg space-y-6 lg:space-y-8 tv-gap">
-                      <div className="space-y-4 lg:space-y-6 tv-gap">
-                        <label className="text-base lg:text-lg tv-text-label font-bold uppercase tracking-wide flex items-center gap-2">
-                          <Trophy className="w-5 h-5 lg:w-6 lg:h-6 text-yellow-500" />
-                          Selecciona tu Selección
-                        </label>
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 gap-3 lg:gap-4 tv-gap">
-                          {TEAMS.map((teamOption) => (
-                            <motion.button
-                              key={teamOption.value}
-                              type="button"
-                              onClick={() => setTeam(team === teamOption.value ? "" : teamOption.value)}
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                              className={`relative p-3 lg:p-4 rounded-lg border-2 transition-all tv-focus-ring ${
-                                team === teamOption.value 
-                                  ? "border-primary bg-gradient-to-br from-primary/20 to-yellow-500/20 shadow-lg" 
-                                  : "border-border hover-elevate bg-card"
-                              }`}
-                              data-testid={`button-team-${teamOption.value}`}
+                        {error && (
+                          <div className="bg-destructive/10 text-destructive rounded-md p-4 tv-spacing tv-text-body">
+                            {error}
+                          </div>
+                        )}
+
+                        <Button 
+                          size="lg" 
+                          onClick={captureAndTransform}
+                          className="w-full text-xl lg:text-2xl py-8 lg:py-10 tv-button-lg tv-focus-ring font-bold uppercase tracking-wide"
+                          disabled={!isVideoReady}
+                          data-testid="button-capture"
+                        >
+                          {!isVideoReady ? (
+                            <>
+                              <Loader2 className="w-6 h-6 lg:w-7 lg:h-7 tv-icon mr-2 animate-spin" />
+                              Cargando...
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="w-6 h-6 lg:w-7 lg:h-7 tv-icon mr-2" />
+                              ¡Saltar al Campo!
+                            </>
+                          )}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+
+                {appState === "processing" && (
+                  <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="overflow-visible border-2 border-primary/20 h-full">
+                      <CardContent className="p-6 lg:p-8 tv-spacing-lg">
+                        <h3 className="font-display text-xl lg:text-2xl tv-text-heading uppercase mb-6 lg:mb-8 text-center">
+                          Transformando tu Foto
+                        </h3>
+                        <div className="space-y-4 tv-gap">
+                          {tasks.map((task, index) => (
+                            <motion.div
+                              key={task.id}
+                              initial={{ opacity: 0, x: -20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: index * 0.1 }}
+                              className="flex items-center gap-4 tv-gap"
                             >
-                              <img 
-                                src={teamOption.jersey} 
-                                alt={teamOption.label}
-                                className="w-full h-16 lg:h-20 object-contain"
-                              />
-                              <span className="text-[10px] lg:text-xs tv-text-label font-bold mt-2 block text-center truncate">
-                                {teamOption.label}
+                              <div className={`
+                                w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-300
+                                ${task.status === "completed" ? "bg-primary text-primary-foreground" : ""}
+                                ${task.status === "active" ? "bg-primary/20 text-primary" : ""}
+                                ${task.status === "pending" ? "bg-muted text-muted-foreground" : ""}
+                              `}>
+                                {task.status === "completed" && <Check className="w-4 h-4" />}
+                                {task.status === "active" && <Loader2 className="w-4 h-4 animate-spin" />}
+                                {task.status === "pending" && <span className="w-2 h-2 rounded-full bg-current" />}
+                              </div>
+                              <span className={`
+                                text-sm tv-text-body transition-colors duration-300
+                                ${task.status === "completed" ? "text-foreground" : ""}
+                                ${task.status === "active" ? "text-foreground font-medium" : ""}
+                                ${task.status === "pending" ? "text-muted-foreground" : ""}
+                              `} data-testid={`text-task-${task.id}`}>
+                                {task.label}
                               </span>
-                              {team === teamOption.value && (
-                                <motion.div 
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  className="absolute -top-1 -right-1 w-6 h-6 lg:w-7 lg:h-7 bg-gradient-to-br from-red-500 to-yellow-400 rounded-full flex items-center justify-center shadow-lg"
-                                >
-                                  <Check className="w-3 h-3 lg:w-4 lg:h-4 text-white" />
-                                </motion.div>
-                              )}
-                            </motion.button>
+                            </motion.div>
                           ))}
                         </div>
-                      </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
 
-                      {error && (
-                        <div className="bg-destructive/10 text-destructive rounded-md p-4 tv-spacing tv-text-body">
-                          {error}
-                        </div>
-                      )}
-
-                      <Button 
-                        size="lg" 
-                        onClick={captureAndTransform}
-                        className="w-full text-xl lg:text-2xl py-8 lg:py-10 tv-button-lg tv-focus-ring font-bold uppercase tracking-wide"
-                        disabled={!isVideoReady}
-                        data-testid="button-capture"
-                      >
-                        {!isVideoReady ? (
-                          <>
-                            <Loader2 className="w-6 h-6 lg:w-7 lg:h-7 tv-icon mr-2 animate-spin" />
-                            Cargando...
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="w-6 h-6 lg:w-7 lg:h-7 tv-icon mr-2" />
-                            ¡Saltar al Campo!
-                          </>
-                        )}
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
-
-              {appState === "processing" && (
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <Card className="overflow-visible border-2 border-primary/20 h-full">
-                    <CardContent className="p-6 lg:p-8 tv-spacing-lg">
-                      <h3 className="font-display text-xl lg:text-2xl tv-text-heading uppercase mb-6 lg:mb-8 text-center">
-                        Transformando tu Foto
-                      </h3>
-                      <div className="space-y-4 tv-gap">
-                        {tasks.map((task, index) => (
-                          <motion.div
-                            key={task.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="flex items-center gap-4 tv-gap"
-                          >
-                            <div className={`
-                              w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-300
-                              ${task.status === "completed" ? "bg-primary text-primary-foreground" : ""}
-                              ${task.status === "active" ? "bg-primary/20 text-primary" : ""}
-                              ${task.status === "pending" ? "bg-muted text-muted-foreground" : ""}
-                            `}>
-                              {task.status === "completed" && <Check className="w-4 h-4" />}
-                              {task.status === "active" && <Loader2 className="w-4 h-4 animate-spin" />}
-                              {task.status === "pending" && <span className="w-2 h-2 rounded-full bg-current" />}
-                            </div>
-                            <span className={`
-                              text-sm tv-text-body transition-colors duration-300
-                              ${task.status === "completed" ? "text-foreground" : ""}
-                              ${task.status === "active" ? "text-foreground font-medium" : ""}
-                              ${task.status === "pending" ? "text-muted-foreground" : ""}
-                            `} data-testid={`text-task-${task.id}`}>
-                              {task.label}
-                            </span>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
-
-              {appState === "result" && generatedImage && (
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <Card className="overflow-visible border-2 border-yellow-400/50 shadow-xl h-full">
-                    <CardContent className="p-6 lg:p-8 tv-spacing-lg text-center space-y-6 lg:space-y-8 tv-gap">
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                      >
-                        <div className="flex justify-center mb-4">
-                          <motion.div
-                            animate={{ rotate: [0, 10, -10, 0] }}
-                            transition={{ duration: 1, repeat: Infinity }}
-                          >
-                            <Trophy className="w-16 h-16 lg:w-20 lg:h-20 text-yellow-400 drop-shadow-lg" />
-                          </motion.div>
-                        </div>
-                        <h3 className="font-display text-3xl md:text-4xl lg:text-5xl tv-text-heading uppercase mb-2 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-500 bg-clip-text text-transparent">
-                          ¡Eres una Leyenda!
-                        </h3>
-                        <p className="text-muted-foreground tv-text-body text-lg lg:text-xl">
-                          Tu transformación está completa.
-                        </p>
-                      </motion.div>
-
-                      <div className="flex flex-col items-center gap-4 lg:gap-6">
-                        <div className="bg-white p-4 lg:p-6 rounded-lg shadow-lg">
-                          <QRCodeSVG 
-                            value={`${window.location.origin}/admin`}
-                            size={140}
-                            level="H"
-                            data-testid="qr-code-admin"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <QrCode className="w-5 h-5" />
-                          <p className="text-xs lg:text-sm">Escanea para descargar tu foto</p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-4 lg:gap-5 tv-gap justify-center">
-                        <Button 
-                          size="lg" 
-                          onClick={handleDownload}
-                          className="w-full tv-button-lg tv-focus-ring text-lg lg:text-xl lg:py-6 font-bold"
-                          data-testid="button-download"
+                {appState === "result" && generatedImage && (
+                  <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="overflow-visible border-2 border-yellow-400/50 shadow-xl h-full">
+                      <CardContent className="p-6 lg:p-8 tv-spacing-lg text-center space-y-6 lg:space-y-8 tv-gap">
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
                         >
-                          <Download className="w-5 h-5 lg:w-6 lg:h-6 tv-icon mr-2" />
-                          Descargar Foto
-                        </Button>
-                        <Button 
-                          size="lg" 
-                          variant="outline"
-                          onClick={handleRetry}
-                          className="w-full tv-button-lg tv-focus-ring text-lg lg:text-xl lg:py-6"
-                          data-testid="button-retry"
-                        >
-                          <RotateCcw className="w-5 h-5 lg:w-6 lg:h-6 tv-icon mr-2" />
-                          Intentar de Nuevo
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                          <div className="flex justify-center mb-4">
+                            <motion.div
+                              animate={{ rotate: [0, 10, -10, 0] }}
+                              transition={{ duration: 1, repeat: Infinity }}
+                            >
+                              <Trophy className="w-16 h-16 lg:w-20 lg:h-20 text-yellow-400 drop-shadow-lg" />
+                            </motion.div>
+                          </div>
+                          <h3 className="font-display text-3xl md:text-4xl lg:text-5xl tv-text-heading uppercase mb-2 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-500 bg-clip-text text-transparent">
+                            ¡Eres una Leyenda!
+                          </h3>
+                          <p className="text-muted-foreground tv-text-body text-lg lg:text-xl">
+                            Tu transformación está completa.
+                          </p>
+                        </motion.div>
+
+                        <div className="flex flex-col items-center gap-4 lg:gap-6">
+                          <div className="bg-white p-4 lg:p-6 rounded-lg shadow-lg">
+                            <QRCodeSVG 
+                              value={`${window.location.origin}/admin`}
+                              size={140}
+                              level="H"
+                              data-testid="qr-code-admin"
+                            />
+                          </div>
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <QrCode className="w-5 h-5" />
+                            <p className="text-xs lg:text-sm">Escanea para descargar tu foto</p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 lg:gap-5 tv-gap justify-center">
+                          <Button 
+                            size="lg" 
+                            onClick={handleDownload}
+                            className="w-full tv-button-lg tv-focus-ring text-lg lg:text-xl lg:py-6 font-bold"
+                            data-testid="button-download"
+                          >
+                            <Download className="w-5 h-5 lg:w-6 lg:h-6 tv-icon mr-2" />
+                            Descargar Foto
+                          </Button>
+                          <Button 
+                            size="lg" 
+                            variant="outline"
+                            onClick={handleRetry}
+                            className="w-full tv-button-lg tv-focus-ring text-lg lg:text-xl lg:py-6"
+                            data-testid="button-retry"
+                          >
+                            <RotateCcw className="w-5 h-5 lg:w-6 lg:h-6 tv-icon mr-2" />
+                            Intentar de Nuevo
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <canvas ref={canvasRef} className="hidden" />
