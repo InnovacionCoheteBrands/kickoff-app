@@ -30,7 +30,7 @@ function App() {
             <img 
               src={logoKickoff} 
               alt="Kickoff Milenium 2026" 
-              className="h-20 w-auto"
+              className="h-32 w-auto"
               data-testid="img-logo-kickoff"
             />
           </div>
@@ -39,7 +39,7 @@ function App() {
             <img 
               src={logoMilenium} 
               alt="Milenium" 
-              className="h-20 w-auto"
+              className="h-24 w-auto"
               data-testid="img-logo-milenium"
             />
           </div>
