@@ -287,3 +287,80 @@
     inset: -1px;
   }
 }
+
+/* TV Portrait Mode - Optimized for vertical TV displays (1080x1920 and similar) */
+@media (min-height: 1000px) and (orientation: portrait) {
+  :root {
+    --tv-scale: 1.5;
+  }
+  
+  .tv-text-hero {
+    font-size: 5rem !important;
+    line-height: 1.1;
+  }
+  
+  .tv-text-subtitle {
+    font-size: 1.75rem !important;
+  }
+  
+  .tv-text-heading {
+    font-size: 3rem !important;
+  }
+  
+  .tv-text-body {
+    font-size: 1.5rem !important;
+  }
+  
+  .tv-text-label {
+    font-size: 1.25rem !important;
+  }
+  
+  .tv-button {
+    min-height: 5rem !important;
+    font-size: 1.5rem !important;
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+  }
+  
+  .tv-button-lg {
+    min-height: 6rem !important;
+    font-size: 1.75rem !important;
+  }
+  
+  .tv-icon {
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+  
+  .tv-icon-lg {
+    width: 4rem !important;
+    height: 4rem !important;
+  }
+  
+  .tv-spacing {
+    padding: 2rem !important;
+  }
+  
+  .tv-spacing-lg {
+    padding: 3rem !important;
+  }
+  
+  .tv-gap {
+    gap: 1.5rem !important;
+  }
+  
+  .tv-container {
+    max-width: 90% !important;
+    padding-left: 5% !important;
+    padding-right: 5% !important;
+  }
+  
+  .tv-hero-height {
+    height: 25vh !important;
+  }
+  
+  .tv-focus-ring:focus {
+    outline: 4px solid hsl(var(--primary));
+    outline-offset: 4px;
+  }
+}

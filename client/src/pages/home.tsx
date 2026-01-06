@@ -251,7 +251,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="relative w-full h-[40vh] md:h-[50vh] overflow-hidden">
+      <div className="relative w-full h-[30vh] md:h-[35vh] tv-hero-height overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -265,21 +265,21 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-400" />
-              <h1 className="font-display text-4xl md:text-6xl lg:text-7xl text-white uppercase tracking-wide drop-shadow-lg">
+            <div className="flex items-center justify-center gap-3 tv-gap mb-4">
+              <Trophy className="w-8 h-8 md:w-10 md:h-10 tv-icon-lg text-yellow-400" />
+              <h1 className="font-display text-4xl md:text-6xl lg:text-7xl tv-text-hero text-white uppercase tracking-wide drop-shadow-lg">
                 Leyenda del Mundial
               </h1>
-              <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-400" />
+              <Trophy className="w-8 h-8 md:w-10 md:h-10 tv-icon-lg text-yellow-400" />
             </div>
-            <p className="text-white/80 text-lg md:text-xl max-w-lg mx-auto">
+            <p className="text-white/80 text-lg md:text-xl tv-text-subtitle max-w-2xl mx-auto">
               Transfórmate en un momento épico del Mundial con magia de IA
             </p>
           </motion.div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 -mt-16 relative z-10">
+      <div className="max-w-4xl tv-container mx-auto px-4 py-8 md:py-12 -mt-16 relative z-10">
         <AnimatePresence mode="wait">
           {appState === "permission" && (
             <motion.div
@@ -290,37 +290,37 @@ export default function Home() {
               transition={{ duration: 0.3 }}
             >
               <Card className="overflow-visible">
-                <CardContent className="p-8 md:p-12 text-center">
+                <CardContent className="p-8 md:p-12 tv-spacing-lg text-center">
                   <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
-                    <Camera className="w-10 h-10 text-primary" />
+                    <Camera className="w-10 h-10 tv-icon-lg text-primary" />
                   </div>
-                  <h2 className="font-display text-3xl md:text-4xl uppercase mb-4">
+                  <h2 className="font-display text-3xl md:text-4xl tv-text-heading uppercase mb-4">
                     Activa tu Cámara
                   </h2>
-                  <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                  <p className="text-muted-foreground tv-text-body mb-8 max-w-md mx-auto">
                     Necesitamos acceso a tu cámara para capturar tu foto y transformarla en un momento épico del Mundial.
                   </p>
                   {error && (
-                    <div className="bg-destructive/10 text-destructive rounded-md p-4 mb-6">
-                      <CameraOff className="w-5 h-5 inline-block mr-2" />
+                    <div className="bg-destructive/10 text-destructive rounded-md p-4 tv-spacing mb-6 tv-text-body">
+                      <CameraOff className="w-5 h-5 tv-icon inline-block mr-2" />
                       {error}
                     </div>
                   )}
                   <Button 
                     size="lg" 
                     onClick={requestCameraPermission}
-                    className="min-w-64"
+                    className="min-w-64 tv-button-lg tv-focus-ring"
                     disabled={isCameraLoading}
                     data-testid="button-enable-camera"
                   >
                     {isCameraLoading ? (
                       <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        <Loader2 className="w-5 h-5 tv-icon mr-2 animate-spin" />
                         Activando...
                       </>
                     ) : (
                       <>
-                        <Camera className="w-5 h-5 mr-2" />
+                        <Camera className="w-5 h-5 tv-icon mr-2" />
                         Activar Cámara
                       </>
                     )}
@@ -368,18 +368,18 @@ export default function Home() {
               </Card>
 
               <Card className="overflow-visible">
-                <CardContent className="p-6 space-y-4">
-                  <div className="space-y-3">
-                    <label className="text-sm font-medium">
+                <CardContent className="p-6 tv-spacing-lg space-y-4 tv-gap">
+                  <div className="space-y-3 tv-gap">
+                    <label className="text-sm tv-text-label font-medium">
                       Selecciona tu Selección
                     </label>
-                    <div className="grid grid-cols-5 gap-2">
+                    <div className="grid grid-cols-5 gap-3 tv-gap">
                       {TEAMS.map((teamOption) => (
                         <button
                           key={teamOption.value}
                           type="button"
                           onClick={() => setTeam(team === teamOption.value ? "" : teamOption.value)}
-                          className={`relative p-2 rounded-md border-2 transition-all ${
+                          className={`relative p-3 rounded-md border-2 transition-all tv-focus-ring ${
                             team === teamOption.value 
                               ? "border-primary bg-primary/10" 
                               : "border-border hover-elevate"
@@ -391,12 +391,12 @@ export default function Home() {
                             alt={teamOption.label}
                             className="w-full aspect-square object-contain"
                           />
-                          <span className="text-xs font-medium mt-1 block text-center truncate">
+                          <span className="text-xs tv-text-label font-medium mt-2 block text-center truncate">
                             {teamOption.label}
                           </span>
                           {team === teamOption.value && (
-                            <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                              <Check className="w-3 h-3 text-primary-foreground" />
+                            <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                              <Check className="w-4 h-4 text-primary-foreground" />
                             </div>
                           )}
                         </button>
@@ -405,7 +405,7 @@ export default function Home() {
                   </div>
 
                   {error && (
-                    <div className="bg-destructive/10 text-destructive rounded-md p-4 text-sm">
+                    <div className="bg-destructive/10 text-destructive rounded-md p-4 tv-spacing tv-text-body">
                       {error}
                     </div>
                   )}
@@ -413,18 +413,18 @@ export default function Home() {
                   <Button 
                     size="lg" 
                     onClick={captureAndTransform}
-                    className="w-full text-lg py-6"
+                    className="w-full text-lg py-6 tv-button-lg tv-focus-ring"
                     disabled={!isVideoReady}
                     data-testid="button-capture"
                   >
                     {!isVideoReady ? (
                       <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        <Loader2 className="w-5 h-5 tv-icon mr-2 animate-spin" />
                         Cargando cámara...
                       </>
                     ) : (
                       <>
-                        <Trophy className="w-5 h-5 mr-2" />
+                        <Trophy className="w-5 h-5 tv-icon mr-2" />
                         ¡Saltar al Campo!
                       </>
                     )}
@@ -462,18 +462,18 @@ export default function Home() {
               </Card>
 
               <Card className="overflow-visible">
-                <CardContent className="p-6">
-                  <h3 className="font-display text-xl uppercase mb-6 text-center">
+                <CardContent className="p-6 tv-spacing-lg">
+                  <h3 className="font-display text-xl tv-text-heading uppercase mb-6 text-center">
                     Transformando tu Foto
                   </h3>
-                  <div className="space-y-4">
+                  <div className="space-y-4 tv-gap">
                     {tasks.map((task, index) => (
                       <motion.div
                         key={task.id}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.1 }}
-                        className="flex items-center gap-4"
+                        className="flex items-center gap-4 tv-gap"
                       >
                         <div className={`
                           w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-300
@@ -486,7 +486,7 @@ export default function Home() {
                           {task.status === "pending" && <span className="w-2 h-2 rounded-full bg-current" />}
                         </div>
                         <span className={`
-                          text-sm transition-colors duration-300
+                          text-sm tv-text-body transition-colors duration-300
                           ${task.status === "completed" ? "text-foreground" : ""}
                           ${task.status === "active" ? "text-foreground font-medium" : ""}
                           ${task.status === "pending" ? "text-muted-foreground" : ""}
@@ -522,34 +522,34 @@ export default function Home() {
               </Card>
 
               <Card className="overflow-visible">
-                <CardContent className="p-6 text-center space-y-6">
+                <CardContent className="p-6 tv-spacing-lg text-center space-y-6 tv-gap">
                   <div>
-                    <h3 className="font-display text-2xl md:text-3xl uppercase mb-2">
+                    <h3 className="font-display text-2xl md:text-3xl tv-text-heading uppercase mb-2">
                       ¡Eres una Leyenda!
                     </h3>
-                    <p className="text-muted-foreground">
+                    <p className="text-muted-foreground tv-text-body">
                       Tu transformación está completa. ¡Descarga y comparte tu momento épico!
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <div className="flex flex-col sm:flex-row gap-4 tv-gap justify-center">
                     <Button 
                       size="lg" 
                       onClick={handleDownload}
-                      className="min-w-48"
+                      className="min-w-48 tv-button-lg tv-focus-ring"
                       data-testid="button-download"
                     >
-                      <Download className="w-5 h-5 mr-2" />
+                      <Download className="w-5 h-5 tv-icon mr-2" />
                       Descargar Foto
                     </Button>
                     <Button 
                       size="lg" 
                       variant="outline"
                       onClick={handleRetry}
-                      className="min-w-48"
+                      className="min-w-48 tv-button-lg tv-focus-ring"
                       data-testid="button-retry"
                     >
-                      <RotateCcw className="w-5 h-5 mr-2" />
+                      <RotateCcw className="w-5 h-5 tv-icon mr-2" />
                       Intentar de Nuevo
                     </Button>
                   </div>
