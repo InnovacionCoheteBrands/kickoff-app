@@ -4,96 +4,36 @@ import { storage } from "./storage";
 import { ai } from "./replit_integrations/image/client";
 import { Modality } from "@google/genai";
 import { z } from "zod";
-import { overlayLogoOnImage } from "./imageUtils";
-import fs from "fs";
-import path from "path";
-import { COUNTRIES, type Country } from "@shared/schema";
 
 const transformRequestSchema = z.object({
   image: z.string().min(1, "Image data is required"),
-  country: z.enum(COUNTRIES),
+  team: z.string().optional(),
 });
 
-const TROPHY_PATH = path.join(process.cwd(), "attached_assets", "Base_Kickoff_2026_1767655192362.jpg");
-const BRANDING_PATH = path.join(process.cwd(), "attached_assets", "Captura_de_pantalla_2026-01-05_171649_1767716380440.png");
+function buildTransformationPrompt(team?: string): string {
+  const teamInstruction = team 
+    ? `an authentic ${team} national team or club soccer jersey`
+    : `a stylish professional soccer jersey`;
 
-const JERSEY_PATHS: Record<Country, string> = {
-  germany: path.join(process.cwd(), "attached_assets", "image_1767713874195.png"),
-  mexico: path.join(process.cwd(), "attached_assets", "Selección_Mexicana_1767713878968.jfif"),
-  spain: path.join(process.cwd(), "attached_assets", "image_1767713903752.png"),
-  england: path.join(process.cwd(), "attached_assets", "image_1767713926554.png"),
-  argentina: path.join(process.cwd(), "attached_assets", "image_1767713949714.png"),
-  brazil: path.join(process.cwd(), "attached_assets", "image_1767713992307.png"),
-};
+  return `Edit this photo to transform the person into a World Cup football scene.
 
-const COUNTRY_NAMES: Record<Country, string> = {
-  germany: "Germany",
-  mexico: "Mexico",
-  spain: "Spain",
-  england: "England",
-  argentina: "Argentina",
-  brazil: "Brazil",
-};
-
-let cachedTrophyBase64: string | null = null;
-let cachedBrandingBase64: string | null = null;
-const cachedJerseyBase64: Partial<Record<Country, string>> = {};
-
-function getTrophyBase64(): string {
-  if (cachedTrophyBase64) return cachedTrophyBase64;
-  if (!fs.existsSync(TROPHY_PATH)) {
-    throw new Error("Trophy image not found");
-  }
-  cachedTrophyBase64 = fs.readFileSync(TROPHY_PATH).toString("base64");
-  return cachedTrophyBase64;
-}
-
-function getBrandingBase64(): string {
-  if (cachedBrandingBase64) return cachedBrandingBase64;
-  if (!fs.existsSync(BRANDING_PATH)) {
-    throw new Error("Branding image not found");
-  }
-  cachedBrandingBase64 = fs.readFileSync(BRANDING_PATH).toString("base64");
-  return cachedBrandingBase64;
-}
-
-function getJerseyBase64(country: Country): string {
-  if (cachedJerseyBase64[country]) return cachedJerseyBase64[country]!;
-  const jerseyPath = JERSEY_PATHS[country];
-  if (!fs.existsSync(jerseyPath)) {
-    throw new Error(`Jersey image not found for ${country}`);
-  }
-  cachedJerseyBase64[country] = fs.readFileSync(jerseyPath).toString("base64");
-  return cachedJerseyBase64[country]!;
-}
-
-function getJerseyMimeType(country: Country): string {
-  const jerseyPath = JERSEY_PATHS[country];
-  if (jerseyPath.endsWith(".jfif") || jerseyPath.endsWith(".jpg") || jerseyPath.endsWith(".jpeg")) {
-    return "image/jpeg";
-  }
-  return "image/png";
-}
-
-function buildTransformationPrompt(country: Country): string {
-  const countryName = COUNTRY_NAMES[country];
-  
-  return `Edit the first image (the photo of a real person). This is an IMAGE EDITING task.
-
-IDENTITY PRESERVATION (MANDATORY - DO NOT SKIP):
-- Preserve face geometry exactly: keep the exact same face shape, eye shape, eye spacing, nose shape, nose width, lip shape, skin tone, facial hair, wrinkles, moles, and all unique facial features
-- Preserve hair exactly: keep exact hairstyle, hair color, hair texture, hair length
-- Preserve body exactly: keep exact pose, arm positions, hand gestures, body proportions
-- Do NOT morph, do NOT change age, do NOT change gender, do NOT replace with a different person
-- The person MUST be 100% recognizable as the same individual
+CRITICAL - DO NOT MODIFY:
+- The person's face, facial features, and expression must remain EXACTLY the same
+- The person's pose and body position must remain EXACTLY the same
+- The person's hairstyle and hair color must remain EXACTLY the same
 
 CHANGES TO MAKE:
-1. CLOTHING ONLY: Replace clothing with ${countryName} national team jersey (see jersey reference)
-2. ADD TROPHY: Place the Milenium trophy (see trophy reference) naturally in the scene
-3. BACKGROUND ONLY: Replace background with dark World Cup stadium (night, spotlights, crowd silhouettes)
-4. ADD EFFECTS: Colorful confetti/papers flying (using branding colors: red, cyan, yellow, lime green) - do NOT cover the person's face
+1. CLOTHING: Replace the person's current clothing with ${teamInstruction}
+   - The jersey should look realistic and properly fitted
+   - Include authentic team colors, badges, and design details
 
-Keep the person's identity UNCHANGED. Only change: clothing, background, add trophy and confetti.`;
+2. BACKGROUND: Transform the environment into an epic World Cup stadium setting
+   - Packed stadium with cheering fans in the background
+   - Green football pitch visible
+   - Dramatic stadium lighting
+   - Celebratory World Cup atmosphere
+
+Keep the person's identity, pose, and expression perfectly preserved while only changing their clothing and the surrounding environment.`;
 }
 
 export async function registerRoutes(
@@ -108,16 +48,12 @@ export async function registerRoutes(
         return res.status(400).json({ error: parsed.error.errors[0].message });
       }
 
-      const { image, country } = parsed.data;
+      const { image, team } = parsed.data;
 
       const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
       const mimeType = image.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
 
-      const prompt = buildTransformationPrompt(country);
-      const trophyBase64 = getTrophyBase64();
-      const jerseyBase64 = getJerseyBase64(country);
-      const jerseyMimeType = getJerseyMimeType(country);
-      const brandingBase64 = getBrandingBase64();
+      const prompt = buildTransformationPrompt(team);
 
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash-image",
@@ -125,34 +61,11 @@ export async function registerRoutes(
           {
             role: "user",
             parts: [
-              // Image to edit MUST come first for proper image-to-image transformation
+              { text: prompt },
               {
                 inlineData: {
                   mimeType,
                   data: base64Data,
-                },
-              },
-              { text: prompt },
-              { text: `Reference images for the transformation:` },
-              { text: `${COUNTRY_NAMES[country]} jersey:` },
-              {
-                inlineData: {
-                  mimeType: jerseyMimeType,
-                  data: jerseyBase64,
-                },
-              },
-              { text: "Milenium trophy:" },
-              {
-                inlineData: {
-                  mimeType: "image/jpeg",
-                  data: trophyBase64,
-                },
-              },
-              { text: "Branding colors (use for confetti, flares, flags):" },
-              {
-                inlineData: {
-                  mimeType: "image/png",
-                  data: brandingBase64,
                 },
               },
             ],
@@ -173,13 +86,13 @@ export async function registerRoutes(
         return res.status(500).json({ error: "AI failed to generate image. Please try again." });
       }
 
-      const imageWithLogo = await overlayLogoOnImage(imagePart.inlineData.data);
-      const generatedImageUrl = `data:image/png;base64,${imageWithLogo}`;
+      const generatedMimeType = imagePart.inlineData.mimeType || "image/png";
+      const generatedImageUrl = `data:${generatedMimeType};base64,${imagePart.inlineData.data}`;
 
       const savedImage = await storage.createGeneratedImage({
         originalImage: image,
         generatedImage: generatedImageUrl,
-        country: country,
+        team: team || null,
       });
 
       res.json({
