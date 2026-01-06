@@ -263,7 +263,7 @@ export default function Home() {
               <div className="h-1 w-16 bg-gradient-to-l from-red-500 via-yellow-400 to-cyan-400 rounded-full" />
             </div>
             <p className="text-white text-lg md:text-2xl tv-text-subtitle max-w-2xl mx-auto font-medium drop-shadow-lg">
-              Transfórmate en un momento épico del Mundial con magia de IA
+              Vive la experiencia del Mundial con Milenium.
             </p>
           </motion.div>
         </div>
@@ -429,7 +429,7 @@ export default function Home() {
                     ) : (
                       <>
                         <Sparkles className="w-6 h-6 tv-icon mr-2" />
-                        ¡Saltar al Campo!
+                        ¡Vuelvete una Leyenda!
                       </>
                     )}
                   </Button>
