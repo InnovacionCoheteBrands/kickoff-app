@@ -9,7 +9,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Admin from "@/pages/admin";
 import logoMilenium from "@assets/logo_milenium__1767722915570.png";
-import logoKickoff from "@assets/logo_kickoff_milenium_2026_negro_1767734849863.jpg";
+import logoKickoff from "@assets/ChatGPT_Image_6_ene_2026,_15_32_44_1767735179736.png";
 
 function Router() {
   return (
@@ -30,7 +30,7 @@ function App() {
             <img 
               src={logoKickoff} 
               alt="Kickoff Milenium 2026" 
-              className="h-16 w-auto brightness-0 invert"
+              className="h-20 w-auto"
               data-testid="img-logo-kickoff"
             />
           </div>
