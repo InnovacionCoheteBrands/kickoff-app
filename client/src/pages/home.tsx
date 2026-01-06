@@ -54,8 +54,8 @@ export default function Home() {
   const [isCameraLoading, setIsCameraLoading] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
   
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const updateTask = useCallback((taskId: string, status: TaskStatus["status"]) => {
     setTasks(prev => prev.map(task => 
@@ -270,8 +270,8 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="max-w-6xl tv-container mx-auto px-4 py-8 md:py-12 -mt-20 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="max-w-7xl tv-container mx-auto px-4 lg:px-8 py-8 md:py-12 -mt-20 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           <div className="lg:col-span-8 space-y-6">
             <AnimatePresence mode="wait">
               {appState === "permission" && (
@@ -432,13 +432,13 @@ export default function Home() {
                   transition={{ duration: 0.3 }}
                 >
                   <Card className="overflow-visible border-2 border-primary/20 h-full">
-                    <CardContent className="p-6 tv-spacing-lg space-y-6 tv-gap">
-                      <div className="space-y-4 tv-gap">
-                        <label className="text-base tv-text-label font-bold uppercase tracking-wide flex items-center gap-2">
-                          <Trophy className="w-5 h-5 text-yellow-500" />
+                    <CardContent className="p-6 lg:p-8 tv-spacing-lg space-y-6 lg:space-y-8 tv-gap">
+                      <div className="space-y-4 lg:space-y-6 tv-gap">
+                        <label className="text-base lg:text-lg tv-text-label font-bold uppercase tracking-wide flex items-center gap-2">
+                          <Trophy className="w-5 h-5 lg:w-6 lg:h-6 text-yellow-500" />
                           Selecciona tu Selección
                         </label>
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-3 tv-gap">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 gap-3 lg:gap-4 tv-gap">
                           {TEAMS.map((teamOption) => (
                             <motion.button
                               key={teamOption.value}
@@ -446,7 +446,7 @@ export default function Home() {
                               onClick={() => setTeam(team === teamOption.value ? "" : teamOption.value)}
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
-                              className={`relative p-3 rounded-lg border-2 transition-all tv-focus-ring ${
+                              className={`relative p-3 lg:p-4 rounded-lg border-2 transition-all tv-focus-ring ${
                                 team === teamOption.value 
                                   ? "border-primary bg-gradient-to-br from-primary/20 to-yellow-500/20 shadow-lg" 
                                   : "border-border hover-elevate bg-card"
@@ -456,18 +456,18 @@ export default function Home() {
                               <img 
                                 src={teamOption.jersey} 
                                 alt={teamOption.label}
-                                className="w-full h-16 object-contain"
+                                className="w-full h-16 lg:h-20 object-contain"
                               />
-                              <span className="text-[10px] tv-text-label font-bold mt-2 block text-center truncate">
+                              <span className="text-[10px] lg:text-xs tv-text-label font-bold mt-2 block text-center truncate">
                                 {teamOption.label}
                               </span>
                               {team === teamOption.value && (
                                 <motion.div 
                                   initial={{ scale: 0 }}
                                   animate={{ scale: 1 }}
-                                  className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-red-500 to-yellow-400 rounded-full flex items-center justify-center shadow-lg"
+                                  className="absolute -top-1 -right-1 w-6 h-6 lg:w-7 lg:h-7 bg-gradient-to-br from-red-500 to-yellow-400 rounded-full flex items-center justify-center shadow-lg"
                                 >
-                                  <Check className="w-3 h-3 text-white" />
+                                  <Check className="w-3 h-3 lg:w-4 lg:h-4 text-white" />
                                 </motion.div>
                               )}
                             </motion.button>
@@ -484,18 +484,18 @@ export default function Home() {
                       <Button 
                         size="lg" 
                         onClick={captureAndTransform}
-                        className="w-full text-xl py-8 tv-button-lg tv-focus-ring font-bold uppercase tracking-wide"
+                        className="w-full text-xl lg:text-2xl py-8 lg:py-10 tv-button-lg tv-focus-ring font-bold uppercase tracking-wide"
                         disabled={!isVideoReady}
                         data-testid="button-capture"
                       >
                         {!isVideoReady ? (
                           <>
-                            <Loader2 className="w-6 h-6 tv-icon mr-2 animate-spin" />
+                            <Loader2 className="w-6 h-6 lg:w-7 lg:h-7 tv-icon mr-2 animate-spin" />
                             Cargando...
                           </>
                         ) : (
                           <>
-                            <Sparkles className="w-6 h-6 tv-icon mr-2" />
+                            <Sparkles className="w-6 h-6 lg:w-7 lg:h-7 tv-icon mr-2" />
                             ¡Saltar al Campo!
                           </>
                         )}
@@ -513,8 +513,8 @@ export default function Home() {
                   transition={{ duration: 0.3 }}
                 >
                   <Card className="overflow-visible border-2 border-primary/20 h-full">
-                    <CardContent className="p-6 tv-spacing-lg">
-                      <h3 className="font-display text-xl tv-text-heading uppercase mb-6 text-center">
+                    <CardContent className="p-6 lg:p-8 tv-spacing-lg">
+                      <h3 className="font-display text-xl lg:text-2xl tv-text-heading uppercase mb-6 lg:mb-8 text-center">
                         Transformando tu Foto
                       </h3>
                       <div className="space-y-4 tv-gap">
@@ -560,7 +560,7 @@ export default function Home() {
                   transition={{ duration: 0.3 }}
                 >
                   <Card className="overflow-visible border-2 border-yellow-400/50 shadow-xl h-full">
-                    <CardContent className="p-6 tv-spacing-lg text-center space-y-6 tv-gap">
+                    <CardContent className="p-6 lg:p-8 tv-spacing-lg text-center space-y-6 lg:space-y-8 tv-gap">
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -570,50 +570,50 @@ export default function Home() {
                             animate={{ rotate: [0, 10, -10, 0] }}
                             transition={{ duration: 1, repeat: Infinity }}
                           >
-                            <Trophy className="w-16 h-16 text-yellow-400 drop-shadow-lg" />
+                            <Trophy className="w-16 h-16 lg:w-20 lg:h-20 text-yellow-400 drop-shadow-lg" />
                           </motion.div>
                         </div>
-                        <h3 className="font-display text-3xl md:text-4xl tv-text-heading uppercase mb-2 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-500 bg-clip-text text-transparent">
+                        <h3 className="font-display text-3xl md:text-4xl lg:text-5xl tv-text-heading uppercase mb-2 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-500 bg-clip-text text-transparent">
                           ¡Eres una Leyenda!
                         </h3>
-                        <p className="text-muted-foreground tv-text-body text-lg">
+                        <p className="text-muted-foreground tv-text-body text-lg lg:text-xl">
                           Tu transformación está completa.
                         </p>
                       </motion.div>
 
-                      <div className="flex flex-col items-center gap-4">
-                        <div className="bg-white p-4 rounded-lg shadow-lg">
+                      <div className="flex flex-col items-center gap-4 lg:gap-6">
+                        <div className="bg-white p-4 lg:p-6 rounded-lg shadow-lg">
                           <QRCodeSVG 
                             value={`${window.location.origin}/admin`}
-                            size={120}
+                            size={140}
                             level="H"
                             data-testid="qr-code-admin"
                           />
                         </div>
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <QrCode className="w-5 h-5" />
-                          <p className="text-[10px]">Escanea para descargar tu foto</p>
+                          <p className="text-xs lg:text-sm">Escanea para descargar tu foto</p>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-4 tv-gap justify-center">
+                      <div className="grid grid-cols-1 gap-4 lg:gap-5 tv-gap justify-center">
                         <Button 
                           size="lg" 
                           onClick={handleDownload}
-                          className="w-full tv-button-lg tv-focus-ring text-lg font-bold"
+                          className="w-full tv-button-lg tv-focus-ring text-lg lg:text-xl lg:py-6 font-bold"
                           data-testid="button-download"
                         >
-                          <Download className="w-5 h-5 tv-icon mr-2" />
+                          <Download className="w-5 h-5 lg:w-6 lg:h-6 tv-icon mr-2" />
                           Descargar Foto
                         </Button>
                         <Button 
                           size="lg" 
                           variant="outline"
                           onClick={handleRetry}
-                          className="w-full tv-button-lg tv-focus-ring text-lg"
+                          className="w-full tv-button-lg tv-focus-ring text-lg lg:text-xl lg:py-6"
                           data-testid="button-retry"
                         >
-                          <RotateCcw className="w-5 h-5 tv-icon mr-2" />
+                          <RotateCcw className="w-5 h-5 lg:w-6 lg:h-6 tv-icon mr-2" />
                           Intentar de Nuevo
                         </Button>
                       </div>
