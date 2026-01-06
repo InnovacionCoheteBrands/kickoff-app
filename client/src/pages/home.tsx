@@ -1,8 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Trophy } from "lucide-react";
+import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Trophy, Sparkles } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,6 +11,7 @@ import alemaniaJersey from "@assets/image_1767721162919.png";
 import canadaJersey from "@assets/image_1767721373705.png";
 import usaJersey from "@assets/image_1767721407663.png";
 import argentinaJersey from "@assets/image_1767721484368.png";
+import heroBackground from "@assets/Captura_de_pantalla_2026-01-05_171649_1767734404707.png";
 
 type AppState = "permission" | "ready" | "processing" | "result";
 
@@ -231,36 +231,45 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="relative w-full h-[30vh] md:h-[35vh] tv-hero-height overflow-hidden">
+    <div className="min-h-screen bg-background relative">
+      <div className="relative w-full h-[35vh] md:h-[40vh] tv-hero-height overflow-hidden">
         <div 
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center scale-110"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1920&q=80')`,
+            backgroundImage: `url(${heroBackground})`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-background" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
+            className="space-y-4"
           >
-            <div className="flex items-center justify-center gap-3 tv-gap mb-4">
-              <Trophy className="w-8 h-8 md:w-10 md:h-10 tv-icon-lg text-yellow-400" />
-              <h1 className="font-display text-4xl md:text-6xl lg:text-7xl tv-text-hero text-white uppercase tracking-wide drop-shadow-lg">
-                Leyenda del Mundial
-              </h1>
-              <Trophy className="w-8 h-8 md:w-10 md:h-10 tv-icon-lg text-yellow-400" />
+            <motion.div
+              animate={{ rotate: [0, 5, -5, 0] }}
+              transition={{ duration: 2, repeat: Infinity, repeatType: "reverse" }}
+              className="inline-block"
+            >
+              <Sparkles className="w-12 h-12 md:w-16 md:h-16 tv-icon-lg text-yellow-300 mx-auto drop-shadow-lg" />
+            </motion.div>
+            <h1 className="font-display text-5xl md:text-7xl lg:text-8xl tv-text-hero text-white uppercase tracking-wider drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
+              Leyenda del Mundial
+            </h1>
+            <div className="flex items-center justify-center gap-2">
+              <div className="h-1 w-16 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-400 rounded-full" />
+              <Trophy className="w-6 h-6 text-yellow-300" />
+              <div className="h-1 w-16 bg-gradient-to-l from-red-500 via-yellow-400 to-cyan-400 rounded-full" />
             </div>
-            <p className="text-white/80 text-lg md:text-xl tv-text-subtitle max-w-2xl mx-auto">
+            <p className="text-white text-lg md:text-2xl tv-text-subtitle max-w-2xl mx-auto font-medium drop-shadow-lg">
               Transfórmate en un momento épico del Mundial con magia de IA
             </p>
           </motion.div>
         </div>
       </div>
 
-      <div className="max-w-4xl tv-container mx-auto px-4 py-8 md:py-12 -mt-16 relative z-10">
+      <div className="max-w-4xl tv-container mx-auto px-4 py-8 md:py-12 -mt-20 relative z-10">
         <AnimatePresence mode="wait">
           {appState === "permission" && (
             <motion.div
@@ -270,15 +279,21 @@ export default function Home() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="overflow-visible">
+              <Card className="overflow-visible border-2 border-primary/20 shadow-xl">
                 <CardContent className="p-8 md:p-12 tv-spacing-lg text-center">
-                  <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
-                    <Camera className="w-10 h-10 tv-icon-lg text-primary" />
-                  </div>
-                  <h2 className="font-display text-3xl md:text-4xl tv-text-heading uppercase mb-4">
+                  <motion.div 
+                    className="w-24 h-24 rounded-full bg-gradient-to-br from-red-500 via-yellow-400 to-cyan-400 flex items-center justify-center mx-auto mb-6 shadow-lg"
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    <div className="w-20 h-20 rounded-full bg-background flex items-center justify-center">
+                      <Camera className="w-10 h-10 tv-icon-lg text-primary" />
+                    </div>
+                  </motion.div>
+                  <h2 className="font-display text-3xl md:text-5xl tv-text-heading uppercase mb-4 bg-gradient-to-r from-red-500 via-yellow-500 to-cyan-500 bg-clip-text text-transparent">
                     Activa tu Cámara
                   </h2>
-                  <p className="text-muted-foreground tv-text-body mb-8 max-w-md mx-auto">
+                  <p className="text-muted-foreground tv-text-body mb-8 max-w-md mx-auto text-lg">
                     Necesitamos acceso a tu cámara para capturar tu foto y transformarla en un momento épico del Mundial.
                   </p>
                   {error && (
@@ -290,7 +305,7 @@ export default function Home() {
                   <Button 
                     size="lg" 
                     onClick={requestCameraPermission}
-                    className="min-w-64 tv-button-lg tv-focus-ring"
+                    className="min-w-64 tv-button-lg tv-focus-ring text-lg"
                     disabled={isCameraLoading}
                     data-testid="button-enable-camera"
                   >
@@ -320,8 +335,9 @@ export default function Home() {
               transition={{ duration: 0.3 }}
               className="space-y-6"
             >
-              <Card className="overflow-hidden">
-                <div className="aspect-video bg-black relative">
+              <Card className="overflow-hidden border-4 border-gradient shadow-2xl relative">
+                <div className="absolute -inset-1 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-400 rounded-lg blur opacity-30" />
+                <div className="relative aspect-video bg-black">
                   <video
                     ref={videoCallbackRef}
                     autoPlay
@@ -334,36 +350,39 @@ export default function Home() {
                   {(!cameraStream || !isVideoReady) && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black">
                       <div className="text-center">
-                        <Loader2 className="w-8 h-8 text-white animate-spin mx-auto mb-2" />
+                        <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
                         <p className="text-white/70 text-sm">Cargando cámara...</p>
                       </div>
                     </div>
                   )}
-                  <div className="absolute inset-0 pointer-events-none border-4 border-transparent">
-                    <div className="absolute top-4 left-4 w-12 h-12 border-l-4 border-t-4 border-white/50 rounded-tl-lg" />
-                    <div className="absolute top-4 right-4 w-12 h-12 border-r-4 border-t-4 border-white/50 rounded-tr-lg" />
-                    <div className="absolute bottom-4 left-4 w-12 h-12 border-l-4 border-b-4 border-white/50 rounded-bl-lg" />
-                    <div className="absolute bottom-4 right-4 w-12 h-12 border-r-4 border-b-4 border-white/50 rounded-br-lg" />
+                  <div className="absolute inset-0 pointer-events-none">
+                    <div className="absolute top-4 left-4 w-16 h-16 border-l-4 border-t-4 border-yellow-400/80 rounded-tl-xl" />
+                    <div className="absolute top-4 right-4 w-16 h-16 border-r-4 border-t-4 border-red-500/80 rounded-tr-xl" />
+                    <div className="absolute bottom-4 left-4 w-16 h-16 border-l-4 border-b-4 border-cyan-400/80 rounded-bl-xl" />
+                    <div className="absolute bottom-4 right-4 w-16 h-16 border-r-4 border-b-4 border-green-500/80 rounded-br-xl" />
                   </div>
                 </div>
               </Card>
 
-              <Card className="overflow-visible">
-                <CardContent className="p-6 tv-spacing-lg space-y-4 tv-gap">
+              <Card className="overflow-visible border-2 border-primary/20">
+                <CardContent className="p-6 tv-spacing-lg space-y-6 tv-gap">
                   <div className="space-y-3 tv-gap">
-                    <label className="text-sm tv-text-label font-medium">
+                    <label className="text-base tv-text-label font-bold uppercase tracking-wide flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-yellow-500" />
                       Selecciona tu Selección
                     </label>
                     <div className="grid grid-cols-5 gap-3 tv-gap">
                       {TEAMS.map((teamOption) => (
-                        <button
+                        <motion.button
                           key={teamOption.value}
                           type="button"
                           onClick={() => setTeam(team === teamOption.value ? "" : teamOption.value)}
-                          className={`relative p-3 rounded-md border-2 transition-all tv-focus-ring ${
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          className={`relative p-3 rounded-lg border-2 transition-all tv-focus-ring ${
                             team === teamOption.value 
-                              ? "border-primary bg-primary/10" 
-                              : "border-border hover-elevate"
+                              ? "border-primary bg-gradient-to-br from-primary/20 to-yellow-500/20 shadow-lg" 
+                              : "border-border hover-elevate bg-card"
                           }`}
                           data-testid={`button-team-${teamOption.value}`}
                         >
@@ -372,15 +391,19 @@ export default function Home() {
                             alt={teamOption.label}
                             className="w-full aspect-square object-contain"
                           />
-                          <span className="text-xs tv-text-label font-medium mt-2 block text-center truncate">
+                          <span className="text-xs tv-text-label font-bold mt-2 block text-center truncate">
                             {teamOption.label}
                           </span>
                           {team === teamOption.value && (
-                            <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
-                              <Check className="w-4 h-4 text-primary-foreground" />
-                            </div>
+                            <motion.div 
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="absolute -top-2 -right-2 w-7 h-7 bg-gradient-to-br from-red-500 to-yellow-400 rounded-full flex items-center justify-center shadow-lg"
+                            >
+                              <Check className="w-4 h-4 text-white" />
+                            </motion.div>
                           )}
-                        </button>
+                        </motion.button>
                       ))}
                     </div>
                   </div>
@@ -394,18 +417,18 @@ export default function Home() {
                   <Button 
                     size="lg" 
                     onClick={captureAndTransform}
-                    className="w-full text-lg py-6 tv-button-lg tv-focus-ring"
+                    className="w-full text-xl py-7 tv-button-lg tv-focus-ring font-bold uppercase tracking-wide"
                     disabled={!isVideoReady}
                     data-testid="button-capture"
                   >
                     {!isVideoReady ? (
                       <>
-                        <Loader2 className="w-5 h-5 tv-icon mr-2 animate-spin" />
+                        <Loader2 className="w-6 h-6 tv-icon mr-2 animate-spin" />
                         Cargando cámara...
                       </>
                     ) : (
                       <>
-                        <Trophy className="w-5 h-5 tv-icon mr-2" />
+                        <Sparkles className="w-6 h-6 tv-icon mr-2" />
                         ¡Saltar al Campo!
                       </>
                     )}
@@ -502,22 +525,33 @@ export default function Home() {
                 </div>
               </Card>
 
-              <Card className="overflow-visible">
+              <Card className="overflow-visible border-2 border-yellow-400/50 shadow-xl">
                 <CardContent className="p-6 tv-spacing-lg text-center space-y-6 tv-gap">
-                  <div>
-                    <h3 className="font-display text-2xl md:text-3xl tv-text-heading uppercase mb-2">
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <div className="flex justify-center mb-4">
+                      <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ duration: 1, repeat: Infinity }}
+                      >
+                        <Trophy className="w-16 h-16 text-yellow-400 drop-shadow-lg" />
+                      </motion.div>
+                    </div>
+                    <h3 className="font-display text-3xl md:text-4xl tv-text-heading uppercase mb-2 bg-gradient-to-r from-red-500 via-yellow-400 to-cyan-500 bg-clip-text text-transparent">
                       ¡Eres una Leyenda!
                     </h3>
-                    <p className="text-muted-foreground tv-text-body">
+                    <p className="text-muted-foreground tv-text-body text-lg">
                       Tu transformación está completa. ¡Descarga y comparte tu momento épico!
                     </p>
-                  </div>
+                  </motion.div>
 
                   <div className="flex flex-col sm:flex-row gap-4 tv-gap justify-center">
                     <Button 
                       size="lg" 
                       onClick={handleDownload}
-                      className="min-w-48 tv-button-lg tv-focus-ring"
+                      className="min-w-48 tv-button-lg tv-focus-ring text-lg font-bold"
                       data-testid="button-download"
                     >
                       <Download className="w-5 h-5 tv-icon mr-2" />
@@ -527,7 +561,7 @@ export default function Home() {
                       size="lg" 
                       variant="outline"
                       onClick={handleRetry}
-                      className="min-w-48 tv-button-lg tv-focus-ring"
+                      className="min-w-48 tv-button-lg tv-focus-ring text-lg"
                       data-testid="button-retry"
                     >
                       <RotateCcw className="w-5 h-5 tv-icon mr-2" />
@@ -543,8 +577,12 @@ export default function Home() {
 
       <canvas ref={canvasRef} className="hidden" />
 
-      <footer className="py-8 text-center text-muted-foreground text-sm">
-        <p>Potenciado por Generación de Imágenes con IA</p>
+      <footer className="py-8 text-center">
+        <div className="flex items-center justify-center gap-2 text-muted-foreground">
+          <Sparkles className="w-4 h-4 text-yellow-500" />
+          <p className="text-sm">Potenciado por Generación de Imágenes con IA</p>
+          <Sparkles className="w-4 h-4 text-cyan-500" />
+        </div>
       </footer>
     </div>
   );
