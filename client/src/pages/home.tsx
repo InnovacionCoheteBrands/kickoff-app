@@ -162,11 +162,8 @@ export default function Home() {
     await new Promise(resolve => setTimeout(resolve, 500));
     
     const canvas = canvasRef.current;
-    const targetWidth = 768;
-    const targetHeight = 1024;
-    canvas.width = targetWidth;
-    canvas.height = targetHeight;
-    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       setError("Error al procesar la imagen.");
@@ -174,26 +171,10 @@ export default function Home() {
       return;
     }
     
-    const videoAspect = video.videoWidth / video.videoHeight;
-    const targetAspect = targetWidth / targetHeight;
-    
-    let sourceX = 0;
-    let sourceY = 0;
-    let sourceWidth = video.videoWidth;
-    let sourceHeight = video.videoHeight;
-    
-    if (videoAspect > targetAspect) {
-      sourceWidth = video.videoHeight * targetAspect;
-      sourceX = (video.videoWidth - sourceWidth) / 2;
-    } else {
-      sourceHeight = video.videoWidth / targetAspect;
-      sourceY = (video.videoHeight - sourceHeight) / 2;
-    }
-    
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, targetWidth, targetHeight);
-    const imageData = canvas.toDataURL("image/jpeg", 0.85);
+    ctx.drawImage(video, 0, 0);
+    const imageData = canvas.toDataURL("image/jpeg", 0.7);
     setCapturedImage(imageData);
     
     updateTask("capture", "completed");
@@ -340,7 +321,7 @@ export default function Home() {
               className="space-y-6"
             >
               <Card className="overflow-hidden">
-                <div className="aspect-[3/4] bg-black relative">
+                <div className="aspect-video bg-black relative">
                   <video
                     ref={videoCallbackRef}
                     autoPlay
@@ -444,7 +425,7 @@ export default function Home() {
               className="space-y-6"
             >
               <Card className="overflow-hidden">
-                <div className="aspect-[3/4] bg-black relative">
+                <div className="aspect-video bg-black relative">
                   {capturedImage && (
                     <img 
                       src={capturedImage} 
@@ -511,7 +492,7 @@ export default function Home() {
               className="space-y-6"
             >
               <Card className="overflow-hidden">
-                <div className="aspect-[3/4] bg-black relative">
+                <div className="aspect-video bg-black relative">
                   <img 
                     src={generatedImage} 
                     alt="Your World Cup Moment" 
