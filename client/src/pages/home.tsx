@@ -1,11 +1,17 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Sparkles, Trophy } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Camera, CameraOff, Check, Loader2, Download, RotateCcw, Trophy } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
+
+import mexicoJersey from "@assets/image_1767721131063.png";
+import alemaniaJersey from "@assets/image_1767721162919.png";
+import canadaJersey from "@assets/image_1767721373705.png";
+import usaJersey from "@assets/image_1767721407663.png";
+import argentinaJersey from "@assets/image_1767721484368.png";
 
 type AppState = "permission" | "ready" | "processing" | "result";
 
@@ -14,6 +20,20 @@ interface TaskStatus {
   label: string;
   status: "pending" | "active" | "completed";
 }
+
+interface TeamOption {
+  value: string;
+  label: string;
+  jersey: string;
+}
+
+const TEAMS: TeamOption[] = [
+  { value: "mexico", label: "México", jersey: mexicoJersey },
+  { value: "alemania", label: "Alemania", jersey: alemaniaJersey },
+  { value: "argentina", label: "Argentina", jersey: argentinaJersey },
+  { value: "usa", label: "Estados Unidos", jersey: usaJersey },
+  { value: "canada", label: "Canadá", jersey: canadaJersey },
+];
 
 const INITIAL_TASKS: TaskStatus[] = [
   { id: "capture", label: "Capturando foto de la cámara", status: "pending" },
@@ -330,21 +350,38 @@ export default function Home() {
 
               <Card className="overflow-visible">
                 <CardContent className="p-6 space-y-4">
-                  <div className="space-y-2">
-                    <label htmlFor="team" className="text-sm font-medium">
-                      País o Equipo Favorito (Opcional)
+                  <div className="space-y-3">
+                    <label className="text-sm font-medium">
+                      Selecciona tu Selección
                     </label>
-                    <div className="relative">
-                      <Input
-                        id="team"
-                        type="text"
-                        placeholder="ej: Brasil, Argentina, España, Alemania..."
-                        value={team}
-                        onChange={(e) => setTeam(e.target.value)}
-                        className="pr-10"
-                        data-testid="input-team"
-                      />
-                      <Sparkles className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <div className="grid grid-cols-5 gap-2">
+                      {TEAMS.map((teamOption) => (
+                        <button
+                          key={teamOption.value}
+                          type="button"
+                          onClick={() => setTeam(team === teamOption.value ? "" : teamOption.value)}
+                          className={`relative p-2 rounded-md border-2 transition-all ${
+                            team === teamOption.value 
+                              ? "border-primary bg-primary/10" 
+                              : "border-border hover-elevate"
+                          }`}
+                          data-testid={`button-team-${teamOption.value}`}
+                        >
+                          <img 
+                            src={teamOption.jersey} 
+                            alt={teamOption.label}
+                            className="w-full aspect-square object-contain"
+                          />
+                          <span className="text-xs font-medium mt-1 block text-center truncate">
+                            {teamOption.label}
+                          </span>
+                          {team === teamOption.value && (
+                            <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                              <Check className="w-3 h-3 text-primary-foreground" />
+                            </div>
+                          )}
+                        </button>
+                      ))}
                     </div>
                   </div>
 

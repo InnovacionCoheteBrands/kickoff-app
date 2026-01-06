@@ -10,9 +10,18 @@ const transformRequestSchema = z.object({
   team: z.string().optional(),
 });
 
+const TEAM_NAMES: Record<string, string> = {
+  mexico: "Mexico (El Tri)",
+  alemania: "Germany (Die Mannschaft)",
+  argentina: "Argentina (La Albiceleste)",
+  usa: "United States (USMNT)",
+  canada: "Canada",
+};
+
 function buildTransformationPrompt(team?: string): string {
-  const teamInstruction = team 
-    ? `an authentic ${team} national team or club soccer jersey`
+  const teamName = team ? TEAM_NAMES[team] || team : null;
+  const teamInstruction = teamName
+    ? `an authentic ${teamName} national team soccer jersey with their official colors, badge, and design`
     : `a stylish professional soccer jersey`;
 
   return `Edit this photo to transform the person into a World Cup football scene.
