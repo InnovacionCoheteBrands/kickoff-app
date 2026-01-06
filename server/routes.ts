@@ -78,39 +78,22 @@ function getJerseyMimeType(country: Country): string {
 function buildTransformationPrompt(country: Country): string {
   const countryName = COUNTRY_NAMES[country];
   
-  return `EDIT this specific photo. This is an IMAGE EDITING task, NOT image generation. The person(s) in the input photo MUST remain EXACTLY the same person(s) in the output.
+  return `Edit the first image (the photo of a real person). This is an IMAGE EDITING task.
 
-***CRITICAL - IDENTITY PRESERVATION - THIS IS MANDATORY***
-You are editing the photo of a REAL PERSON. The output MUST show THE EXACT SAME PERSON from the input photo:
-- COPY the person's face pixel-by-pixel - same eyes, nose, mouth, facial structure, skin tone, wrinkles, freckles, everything
-- COPY the person's exact hairstyle, hair color, hair texture
-- KEEP the person's exact body shape, proportions, and size
-- KEEP the person's exact pose, arm positions, and body angle
-- DO NOT generate a new person, celebrity, or different-looking human
-- DO NOT change facial features, age, gender, or ethnicity
-- The person in the output must be 100% recognizable as the SAME individual from the input
+IDENTITY PRESERVATION (MANDATORY - DO NOT SKIP):
+- Preserve face geometry exactly: keep the exact same face shape, eye shape, eye spacing, nose shape, nose width, lip shape, skin tone, facial hair, wrinkles, moles, and all unique facial features
+- Preserve hair exactly: keep exact hairstyle, hair color, hair texture, hair length
+- Preserve body exactly: keep exact pose, arm positions, hand gestures, body proportions
+- Do NOT morph, do NOT change age, do NOT change gender, do NOT replace with a different person
+- The person MUST be 100% recognizable as the same individual
 
-***WHAT TO EDIT***
-1. CLOTHING: Change ONLY the clothes to the ${countryName} national team jersey (see jersey reference image)
-   - Match the jersey design exactly from the reference
-   - Fit the jersey on the UNCHANGED body - do not modify body to fit jersey
+CHANGES TO MAKE:
+1. CLOTHING ONLY: Replace clothing with ${countryName} national team jersey (see jersey reference)
+2. ADD TROPHY: Place the Milenium trophy (see trophy reference) naturally in the scene
+3. BACKGROUND ONLY: Replace background with dark World Cup stadium (night, spotlights, crowd silhouettes)
+4. ADD EFFECTS: Colorful confetti/papers flying (using branding colors: red, cyan, yellow, lime green) - do NOT cover the person's face
 
-2. ADD TROPHY: Add the Milenium trophy (see trophy reference) being held by ONE person only
-   - If multiple people, only ONE holds the trophy
-   - Place naturally in the scene
-
-3. BACKGROUND: Replace ONLY the background behind the person with a dark World Cup stadium
-   - Dark teal/charcoal stadium atmosphere
-   - Night-time with dramatic spotlights
-   - Crowd silhouettes, green pitch below
-
-4. CELEBRATORY ELEMENTS (use branding colors from reference - red, cyan, yellow, lime green, black):
-   - Colorful papers/confetti flying (NOT covering the person)
-   - Bengalas/flares in the crowd
-   - Mix of ${countryName} flags and branding-colored banners
-
-***FINAL CHECK***
-Before outputting, verify: Is the person in my output THE EXACT SAME PERSON from the input photo? If not, redo the edit preserving their identity.`;
+Keep the person's identity UNCHANGED. Only change: clothing, background, add trophy and confetti.`;
 }
 
 export async function registerRoutes(
