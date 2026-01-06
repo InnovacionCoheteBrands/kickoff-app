@@ -15,6 +15,7 @@ const transformRequestSchema = z.object({
 });
 
 const TROPHY_PATH = path.join(process.cwd(), "attached_assets", "Base_Kickoff_2026_1767655192362.jpg");
+const BRANDING_PATH = path.join(process.cwd(), "attached_assets", "Captura_de_pantalla_2026-01-05_171649_1767716380440.png");
 
 const JERSEY_PATHS: Record<Country, string> = {
   germany: path.join(process.cwd(), "attached_assets", "image_1767713874195.png"),
@@ -35,6 +36,7 @@ const COUNTRY_NAMES: Record<Country, string> = {
 };
 
 let cachedTrophyBase64: string | null = null;
+let cachedBrandingBase64: string | null = null;
 const cachedJerseyBase64: Partial<Record<Country, string>> = {};
 
 function getTrophyBase64(): string {
@@ -44,6 +46,15 @@ function getTrophyBase64(): string {
   }
   cachedTrophyBase64 = fs.readFileSync(TROPHY_PATH).toString("base64");
   return cachedTrophyBase64;
+}
+
+function getBrandingBase64(): string {
+  if (cachedBrandingBase64) return cachedBrandingBase64;
+  if (!fs.existsSync(BRANDING_PATH)) {
+    throw new Error("Branding image not found");
+  }
+  cachedBrandingBase64 = fs.readFileSync(BRANDING_PATH).toString("base64");
+  return cachedBrandingBase64;
 }
 
 function getJerseyBase64(country: Country): string {
@@ -92,9 +103,14 @@ CHANGES TO MAKE:
 3. BACKGROUND ONLY: Transform ONLY the environment behind the person(s) into a DARK, dramatic World Cup stadium
    - Use dark teal/charcoal tones for the stadium to create contrast
    - Night-time atmosphere with dramatic spotlights
-   - Crowd silhouettes with ${countryName} flags and bengalas (flares)
-   - Add colorful papers/confetti with Milenium branding colors (red, yellow, cyan, lime green, black) flying in different planes - these MUST NOT cover or block the foreground people
+   - Crowd silhouettes in the background
    - Green football pitch dimly lit below
+
+4. BRANDING ELEMENTS (use colors from the branding reference image - swirling paint pattern):
+   - PAPERS/CONFETTI: Colorful papers flying in different planes using the EXACT colors from the branding image (vibrant red, cyan/turquoise, bright yellow, lime green, and black) - these MUST NOT cover or block the foreground people
+   - BENGALAS (FLARES): The crowd should have bengalas/flares in the branding colors (red, yellow, cyan, lime green)
+   - FLAGS: Mix of ${countryName} national flags AND some flags/banners using the branding colors pattern
+   - The overall celebratory elements should reflect the swirling, dynamic color palette from the branding reference
 
 REMEMBER: The person(s) in the photo must look EXACTLY like themselves - same face, same pose, same body structure. Only their clothing changes to the ${countryName} jersey, and a trophy is added to ONE person's hand.`;
 }
@@ -120,6 +136,7 @@ export async function registerRoutes(
       const trophyBase64 = getTrophyBase64();
       const jerseyBase64 = getJerseyBase64(country);
       const jerseyMimeType = getJerseyMimeType(country);
+      const brandingBase64 = getBrandingBase64();
 
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash-image",
@@ -147,6 +164,13 @@ export async function registerRoutes(
                 inlineData: {
                   mimeType: "image/jpeg",
                   data: trophyBase64,
+                },
+              },
+              { text: "Milenium branding colors reference (use these colors for papers, flares, and flags):" },
+              {
+                inlineData: {
+                  mimeType: "image/png",
+                  data: brandingBase64,
                 },
               },
             ],
