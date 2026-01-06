@@ -580,7 +580,7 @@ export default function Home() {
       <footer className="py-8 text-center">
         <div className="flex items-center justify-center gap-2 text-muted-foreground">
           <Sparkles className="w-4 h-4 text-yellow-500" />
-          <p className="text-sm">Potenciado por Generación de Imágenes con IA</p>
+          <p className="text-sm">Potenciado por Tecnología de COHETE BRANDS</p>
           <Sparkles className="w-4 h-4 text-cyan-500" />
         </div>
       </footer>
