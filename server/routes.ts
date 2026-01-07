@@ -98,7 +98,7 @@ export async function registerRoutes(
       const prompt = buildTransformationPrompt(team);
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-image",
+        model: "models/gemini-2.5-flash-image",
         contents: [
           {
             role: "user",
