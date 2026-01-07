@@ -4,9 +4,16 @@ import { storage } from "./storage";
 import { z } from "zod";
 import sharp from "sharp";
 import path from "path";
-import fs from "fs";
+import { GoogleGenAI, Modality } from "@google/genai";
 
 const LOGO_PATH = path.join(process.cwd(), "attached_assets", "logo_milenium__1767722915570.png");
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+  httpOptions: {
+    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+  },
+});
 
 async function addWatermark(imageBase64: string): Promise<string> {
   const imageBuffer = Buffer.from(imageBase64, "base64");
@@ -76,89 +83,6 @@ CHANGES TO MAKE:
 Keep the person's identity, pose, and expression perfectly preserved while only changing their clothing and the surrounding environment.`;
 }
 
-async function generateImageWithGrok(prompt: string, inputImageBase64: string, mimeType: string): Promise<string> {
-  const XAI_API_KEY = process.env.XAI_API_KEY;
-  
-  if (!XAI_API_KEY) {
-    throw new Error("XAI_API_KEY is not configured");
-  }
-
-  const response = await fetch("https://api.x.ai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${XAI_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "grok-2-vision-latest",
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:${mimeType};base64,${inputImageBase64}`,
-                detail: "high"
-              }
-            },
-            {
-              type: "text",
-              text: prompt + "\n\nBased on this image and the instructions above, generate a new image that transforms this person into a World Cup scene while preserving their exact facial features, pose, and expression."
-            }
-          ]
-        }
-      ]
-    })
-  });
-
-  if (!response.ok) {
-    const errorData = await response.text();
-    throw new Error(`Grok Vision API error: ${response.status} - ${errorData}`);
-  }
-
-  const visionResult = await response.json();
-  const description = visionResult.choices?.[0]?.message?.content || "";
-
-  const imageGenPrompt = `Create a photorealistic image of a person in a World Cup football stadium scene.
-
-DETAILED DESCRIPTION OF THE PERSON (preserve exactly):
-${description}
-
-SCENE REQUIREMENTS:
-${prompt}
-
-Generate a high-quality, photorealistic image that looks like an authentic World Cup celebration photo.`;
-
-  const imageResponse = await fetch("https://api.x.ai/v1/images/generations", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${XAI_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "grok-2-image",
-      prompt: imageGenPrompt,
-      n: 1,
-      response_format: "b64_json"
-    })
-  });
-
-  if (!imageResponse.ok) {
-    const errorData = await imageResponse.text();
-    throw new Error(`Grok Image API error: ${imageResponse.status} - ${errorData}`);
-  }
-
-  const imageResult = await imageResponse.json();
-  const generatedImageBase64 = imageResult.data?.[0]?.b64_json;
-
-  if (!generatedImageBase64) {
-    throw new Error("No image data in Grok response");
-  }
-
-  return generatedImageBase64;
-}
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -178,9 +102,38 @@ export async function registerRoutes(
 
       const prompt = buildTransformationPrompt(team);
 
-      const generatedImageBase64 = await generateImageWithGrok(prompt, base64Data, mimeType);
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash-image",
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType,
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+        config: {
+          responseModalities: [Modality.TEXT, Modality.IMAGE],
+        },
+      });
 
-      const watermarkedBase64 = await addWatermark(generatedImageBase64);
+      const candidate = response.candidates?.[0];
+      const imagePart = candidate?.content?.parts?.find(
+        (part: { inlineData?: { data?: string; mimeType?: string } }) => part.inlineData
+      );
+
+      if (!imagePart?.inlineData?.data) {
+        console.error("No image in response:", JSON.stringify(response, null, 2));
+        return res.status(500).json({ error: "AI failed to generate image. Please try again." });
+      }
+
+      const watermarkedBase64 = await addWatermark(imagePart.inlineData.data);
       const generatedImageUrl = `data:image/png;base64,${watermarkedBase64}`;
 
       const savedImage = await storage.createGeneratedImage({
