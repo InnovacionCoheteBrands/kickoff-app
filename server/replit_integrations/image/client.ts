@@ -1,8 +1,12 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 
-// Use user's own Gemini API key for production compatibility
+// Using Replit's AI Integrations service for Gemini API access
 export const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+  httpOptions: {
+    apiVersion: "",
+    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+  },
 });
 
 /**
