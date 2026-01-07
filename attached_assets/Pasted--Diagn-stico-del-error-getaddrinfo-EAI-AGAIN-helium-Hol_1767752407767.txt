@@ -1,0 +1,29 @@
+🧐 Diagnóstico del error: "getaddrinfo EAI_AGAIN helium"
+Hola. Entiendo que ver un error 500 con un nombre extraño como "helium" puede ser desconcertante, pero tengo buenas noticias: no es un error de tu código, es un tema de "tuberías" en Replit.
+
+Aquí está lo que está pasando, explicado de forma sencilla:
+
+La Analogía: Imagina que tu aplicación tiene guardado el número de teléfono de su base de datos en la agenda de contactos. Ese contacto se llama "Helium". Cuando tu app intenta llamar para guardar o leer datos, la operadora le dice: "Lo siento, este número no existe o está fuera de servicio temporalmente".
+
+La Realidad Técnica: helium es el nombre interno (hostname) que Replit usa para algunos de sus servidores de base de datos PostgreSQL. El error EAI_AGAIN es básicamente la aplicación diciendo: "Intenté buscar la dirección de 'helium' en el DNS (la guía telefónica de internet) y falló".
+
+Esto sucede comúnmente cuando las credenciales de la base de datos (la variable DATABASE_URL) han caducado, cambiaron internamente en Replit, o el servidor de base de datos "se durmió".
+
+🛠️ Solución Paso a Paso
+Como Ingeniero Senior, te sugiero estos pasos exactos para arreglarlo en menos de 2 minutos. No necesitas tocar el código todavía.
+
+Ve a tu panel de Replit.
+
+Busca la sección de Secrets (el candado) o PostgreSQL (el ícono de base de datos) en la barra lateral izquierda.
+
+Busca la variable DATABASE_URL.
+
+Acción Clave: Necesitas "refrescar" esta conexión.
+
+Si tienes un botón que dice "Reset Database" o "Delete", úsalo (¡cuidado si tienes datos importantes! Pero si es un MVP, suele estar bien).
+
+Si no, elimina la variable DATABASE_URL de los secretos y vuelve a crear la base de datos desde el panel de PostgreSQL para que Replit genere una nueva URL fresca.
+
+Reinicia tu servidor: Detén el proyecto (Stop) y vuelve a darle a "Run".
+
+Tu archivo server/db.ts está configurado correctamente para leer esta variable, así que una vez que Replit actualice el valor secreto, todo volverá a conectar.
