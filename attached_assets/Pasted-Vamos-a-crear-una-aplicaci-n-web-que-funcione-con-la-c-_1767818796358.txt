@@ -1,0 +1,15 @@
+Vamos a crear una aplicación web que funcione con la cámara de la computadora para capturar una imagen del usuario y transformarla utilizando inteligencia artificial. Usa Nano Banana Pro para todo el proceso de generación y edición de imágenes. La aplicación debe ser una interfaz limpia, 100% responsive, aunque pensada principalmente para su uso en PC con webcam.
+
+El interfaz inicial debe solicitar permisos de cámara al usuario. Una vez concedidos, mostrará un visor en tiempo real de lo que ve la cámara. Debajo del visor, incluirá un botón grande y claro que diga "¡Saltar al Campo!" para tomar la foto. Opcionalmente, agrega una casilla pequeña de texto para que el usuario ingrese un "País o Equipo Favorito" para personalizar el resultado.
+
+A partir de aquí, cuando el usuario pulse el botón de tomar la foto, el sistema congelará la imagen capturada, mostrará el progreso con una lista de tareas y hará checks a medida que las complete. Las tareas que hará son:
+
+El sistema capturará el fotograma de la webcam y lo almacenará temporalmente como imagen base.
+
+El sistema construirá un prompt detallado para Nano Banana Pro. Este prompt debe instruir a la IA para que realice una edición estilo "img2img" (imagen a imagen). Debe tomar al sujeto de la foto y transformarlo para que parezca una fotografía auténtica y épica tomada durante un partido del Mundial de Fútbol. Deberá mantener la identidad facial del usuario pero cambiar su atuendo por una camiseta de fútbol realista (del país ingresado si lo hay, o una genérica de estilo mundialista), situarlo en un entorno de estadio de fútbol lleno de gente, con iluminación dramática de partido, césped y atmósfera de competición internacional.
+
+El sistema conectará con la API de Nano Banana Pro, enviando la imagen capturada y el prompt construido, y esperará la respuesta.
+
+El sistema recibirá la imagen generada por la IA y la guardará en la base de datos.
+
+Una vez completado todo el proceso, el sistema reemplazará el visor de cámara y la lista de tareas con la imagen final generada en tamaño grande, y entregará un botón debajo para descargar la imagen en alta resolución al dispositivo del usuario.
