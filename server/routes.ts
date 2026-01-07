@@ -4,16 +4,9 @@ import { storage } from "./storage";
 import { z } from "zod";
 import sharp from "sharp";
 import path from "path";
-import { GoogleGenAI, Modality } from "@google/genai";
+import { openai } from "./replit_integrations/image/client";
 
 const LOGO_PATH = path.join(process.cwd(), "attached_assets", "logo_milenium__1767722915570.png");
-
-const ai = new GoogleGenAI({
-  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
-  httpOptions: {
-    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
-  },
-});
 
 async function addWatermark(imageBase64: string): Promise<string> {
   const imageBuffer = Buffer.from(imageBase64, "base64");
@@ -98,42 +91,25 @@ export async function registerRoutes(
       const { image, team } = parsed.data;
 
       const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
-      const mimeType = image.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
-
       const prompt = buildTransformationPrompt(team);
 
-      const response = await ai.models.generateContent({
-        model: "models/gemini-2.5-flash-image",
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  mimeType,
-                  data: base64Data,
-                },
-              },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: [Modality.TEXT, Modality.IMAGE],
-        },
+      const imageBuffer = Buffer.from(base64Data, "base64");
+      const imageFile = new File([imageBuffer], "image.png", { type: "image/png" });
+
+      const response = await openai.images.edit({
+        model: "gpt-image-1",
+        image: imageFile,
+        prompt,
       });
 
-      const candidate = response.candidates?.[0];
-      const imagePart = candidate?.content?.parts?.find(
-        (part: { inlineData?: { data?: string; mimeType?: string } }) => part.inlineData
-      );
+      const generatedBase64 = response.data[0]?.b64_json;
 
-      if (!imagePart?.inlineData?.data) {
+      if (!generatedBase64) {
         console.error("No image in response:", JSON.stringify(response, null, 2));
         return res.status(500).json({ error: "AI failed to generate image. Please try again." });
       }
 
-      const watermarkedBase64 = await addWatermark(imagePart.inlineData.data);
+      const watermarkedBase64 = await addWatermark(generatedBase64);
       const generatedImageUrl = `data:image/png;base64,${watermarkedBase64}`;
 
       const savedImage = await storage.createGeneratedImage({

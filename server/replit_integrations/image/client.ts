@@ -1,36 +1,60 @@
-import { GoogleGenAI, Modality } from "@google/genai";
+import OpenAI from "openai";
+import { Buffer } from "node:buffer";
 
-// Using Replit AI Integrations for Gemini access
-export const ai = new GoogleGenAI({
-  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
-  httpOptions: {
-    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
-  },
+export const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
 /**
  * Generate an image and return as base64 data URL.
- * Uses gemini-2.5-flash-image model via Replit AI Integrations.
+ * Uses gpt-image-1 model via Replit AI Integrations.
  */
 export async function generateImage(prompt: string): Promise<string> {
-  const response = await ai.models.generateContent({
-    model: "models/gemini-2.5-flash-image",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      responseModalities: [Modality.TEXT, Modality.IMAGE],
-    },
+  const response = await openai.images.generate({
+    model: "gpt-image-1",
+    prompt,
+    n: 1,
+    size: "1024x1024",
   });
 
-  const candidate = response.candidates?.[0];
-  const imagePart = candidate?.content?.parts?.find(
-    (part: { inlineData?: { data?: string; mimeType?: string } }) => part.inlineData
-  );
-
-  if (!imagePart?.inlineData?.data) {
-    throw new Error("No image data in response");
-  }
-
-  const mimeType = imagePart.inlineData.mimeType || "image/png";
-  return `data:${mimeType};base64,${imagePart.inlineData.data}`;
+  const base64 = response.data[0]?.b64_json ?? "";
+  return `data:image/png;base64,${base64}`;
 }
 
+/**
+ * Generate an image and return as Buffer.
+ * Uses gpt-image-1 model via Replit AI Integrations.
+ */
+export async function generateImageBuffer(
+  prompt: string,
+  size: "1024x1024" | "512x512" | "256x256" = "1024x1024"
+): Promise<Buffer> {
+  const response = await openai.images.generate({
+    model: "gpt-image-1",
+    prompt,
+    size,
+  });
+  const base64 = response.data[0]?.b64_json ?? "";
+  return Buffer.from(base64, "base64");
+}
+
+/**
+ * Edit an image using gpt-image-1 model via Replit AI Integrations.
+ * Accepts base64 image data and returns new base64 image.
+ */
+export async function editImageFromBase64(
+  imageBase64: string,
+  prompt: string
+): Promise<string> {
+  const imageBuffer = Buffer.from(imageBase64, "base64");
+  const imageFile = new File([imageBuffer], "image.png", { type: "image/png" });
+
+  const response = await openai.images.edit({
+    model: "gpt-image-1",
+    image: imageFile,
+    prompt,
+  });
+
+  return response.data[0]?.b64_json ?? "";
+}
